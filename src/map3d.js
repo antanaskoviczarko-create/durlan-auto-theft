@@ -117,7 +117,7 @@ export function createMap3D({ THREE, scene, camera, renderer, H, base, getPlayer
     for (const pc of data.places) {
       if (!filt[pc.c] && pc.c !== 'safe') continue;
       const d = dist(pc.x, pc.z); if (d > reach * (pc.named ? 1 : 0.6)) continue;
-      cand.push({ p: 5 + d / 1000 + (pc.named ? 0 : 1), x: pc.x, z: pc.z, y: 7, html: `<span class="ic">${pc.i}</span><span class="tx">${esc(pc.n)}</span>`, cls: `m3l m3poi ${rig.d > 1100 ? 'dot' : ''}`, w: rig.d > 1100 ? 22 : pc.n.length * 7 + 30, h: 20, col: CAT_COL[pc.c], click: () => select(pc) });
+      cand.push({ p: pc.big ? 1.5 : 5 + d / 1000 + (pc.named ? 0 : 1), x: pc.x, z: pc.z, y: 7, html: `<span class="ic">${pc.i}</span><span class="tx">${esc(pc.n)}</span>`, cls: `m3l m3poi ${rig.d > 1100 ? 'dot' : ''}`, w: rig.d > 1100 ? 22 : pc.n.length * 7 + 30, h: 20, col: CAT_COL[pc.c], click: () => select(pc) });
     }
     if (filt.streets) for (const s of data.streets) {
       if (s.r >= 5 && rig.d > 500) continue; // paths only up close

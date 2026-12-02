@@ -91,6 +91,15 @@ for (const b of town.buildings) {
   places.push({ n: b.n, k: c === 'edu' ? 'Škola' : c === 'landmark' ? 'Zgrada' : '', c, i: c === 'edu' ? '🏫' : /pijaca/i.test(b.n) ? '🥕' : '🏢', x: r1(x), z: r1(z), ad: b.ad || '', h: '', named: true });
 }
 
+// Durlan fork: landmarks
+for (const [ads, n, k, i] of [[['Knjaževačka 103', 'Knjaževačka 105', 'Knjaževačka 107'], 'Tri solitera', 'Simbol Durlana, 15 spratova', '🏙'],
+  [['Knjaževačka 156'], 'OŠ „Miroslav Antić”', 'Škola (Mika Antić)', '🏫'], [['Knjaževačka 118ž'], 'Slatka kuća', 'Poslastičarnica', '🍰']]) {
+  let bs = town.buildings.filter(b => ads.includes(b.ad)); if (!bs.length) continue;
+  const tallest = Math.max(...bs.map(b => b.l)); bs = bs.filter(b => b.l >= tallest - 1); // the towers, not the kiosk at the same address
+  const x = bs.reduce((s, b) => s + b.o[0], 0) / bs.length, z = bs.reduce((s, b) => s + b.o[1], 0) / bs.length;
+  for (let j = places.length - 1; j >= 0; j--) if (places[j].n === n || (n === 'Slatka kuća' && places[j].n === 'Slatka kuća') || (n.startsWith('OŠ') && /Miroslav Anti/.test(places[j].n))) places.splice(j, 1);
+  places.push({ n, k, c: 'landmark', i, x: r1(x), z: r1(z), ad: ads.join(', '), h: '', named: true, big: true, top: tallest * 3 + 4 });
+}
 // Durlan fork: the safehouse (src/safehouse.js)
 { const sh = town.buildings.find(b => b.ad === 'Žikice Jovanovića Španca 48');
   if (sh) places.push({ n: 'Safehouse', k: 'Safehouse', c: 'safe', i: '🏠', x: r1(sh.o[0]), z: r1(sh.o[1]), ad: sh.ad, h: '', named: true }); }

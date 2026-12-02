@@ -22,7 +22,7 @@ import { createPoiMarkers } from './poimarkers.js';
 import { createGun } from './gun.js';
 import { createDogs } from './dogs.js';
 import { createSafehouse } from './safehouse.js';
-import { addGraffiti } from './graffiti.js';
+import { addGraffiti, NCZ_WORDS, NCZ_PAL } from './graffiti.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -104,6 +104,7 @@ async function main() {
   { const cs = contactShadows(data, H, ([x, z]) => x >= W.bounds.minX && x <= W.bounds.maxX && z >= W.bounds.minZ && z <= W.bounds.maxZ); scene.add(cs); }
   const POI = await createPoiMarkers({ scene, base: import.meta.env.BASE_URL, H: HR, data });
   GAME_GRAF = addGraffiti({ scene, data, H: HR }); // Knjaževačka (graffiti.js)
+  GAME_GRAF += addGraffiti({ scene, data, H: HR, street: null, words: NCZ_WORDS, pals: NCZ_PAL, ncz: true, count: 170, seed: 1986, big: true }); // NCZ '86 across Durlan
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
   scene.fog = new THREE.Fog('#a8c8e8', 150, 560);
