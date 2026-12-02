@@ -6,6 +6,7 @@
 // Figure frame as in the rest of the game: +X forward, +Y up, feet at y = 0.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadGLB } from './packedglb.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
@@ -47,7 +48,7 @@ export async function loadPeople(base) {
   if (LIB) return LIB;
   const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const out = {};
-  await Promise.all(FILES.map(async f => { out[f] = await L.loadAsync(base + 'people/' + f + '.glb'); }));
+  await Promise.all(FILES.map(async f => { out[f] = await loadGLB(L, base + 'people/' + f + '.glb'); }));
   return (LIB = out);
 }
 

@@ -2,6 +2,7 @@
 // ground at y = 0, centred between the axles, real-world length.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadGLB } from './packedglb.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // rotY turns the model's own forward axis onto +X; length in metres (factory spec)
@@ -95,12 +96,12 @@ export async function loadCarModels(base) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const out = {};
   await Promise.all(Object.entries(CAR_DEFS).map(async ([key, def]) => {
-    const hi = await loader.loadAsync(base + 'cars/' + def.file);
+    const hi = await loadGLB(loader, base + 'cars/' + def.file);
     const tmpl = normalise(hi.scene, def); fixMaterials(tmpl);
-    const lo = await loader.loadAsync(base + 'cars/' + def.file.replace('.glb', '_lo.glb')).catch(() => null);
-    const lo2 = await loader.loadAsync(base + 'cars/' + def.file.replace('.glb', '_lo2.glb')).catch(() => null);
+    const lo = await loadGLB(loader, base + 'cars/' + def.file.replace('.glb', '_lo.glb')).catch(() => null);
+    const lo2 = await loadGLB(loader, base + 'cars/' + def.file.replace('.glb', '_lo2.glb')).catch(() => null);
     const low = lo ? lowTemplate(lo.scene, def, tmpl) : null, low2 = lo2 ? lowTemplate(lo2.scene, def, tmpl) : null;
-    const md = await loader.loadAsync(base + 'cars/' + def.file.replace('.glb', '_mid.glb')).catch(() => null);
+    const md = await loadGLB(loader, base + 'cars/' + def.file.replace('.glb', '_mid.glb')).catch(() => null);
     const mid = md ? midTemplate(md.scene, def, tmpl) : null;
     if (def.glassBox) for (const t of [tmpl, mid, low, low2]) if (t) addGlassBox(t, def.glassBox);
     const dims = new THREE.Box3().setFromObject(tmpl, true).getSize(new THREE.Vector3());

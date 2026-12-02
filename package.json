@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "bake": "node scripts/bake.mjs"
+    "bake": "node scripts/bake.mjs",
+    "build:artifact": "VITE_PACKED=1 vite build --outDir dist-artifact && node scripts/pack_glb.mjs dist-artifact"
   },
   "keywords": [
     "game",
@@ -19,7 +20,7 @@
     "svrljig",
     "serbia"
   ],
-  "author": "Aleksandar Bogdanović",
+  "author": "Aleksandar Bogdanovi\u0107",
   "license": "MIT",
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

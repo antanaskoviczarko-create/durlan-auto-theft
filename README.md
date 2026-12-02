@@ -7,6 +7,8 @@ What changed from the original:
 - `scripts/bake.mjs`: Nišava drawn ~38 m wide; the hand-modelled church goes on the largest church footprint in the area
 - `data/custom.json`: only the Nišava channel and embankments; Svrljig shops, house edits and hand-made places removed
 - titles, story screen, credits and radio renamed for Durlan
+- `npm run build:artifact`: build for the Claude artifact host (models packed as `.glb.json`, see `src/packedglb.js`)
+- `scripts/osm_shops.mjs`: shopfronts and job destinations from OSM shops, cafes, pharmacies etc. (signs show the kind of shop only)
 - `.github/workflows/bake.yml`: downloads and bakes all map data in GitHub Actions (run it from the Actions tab, or push a commit with `[bake]` in the message)
 
 The original README follows.
