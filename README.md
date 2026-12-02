@@ -13,6 +13,9 @@ What changed from the original:
 - `src/poimarkers.js` + `scripts/osm_shops.mjs`: shop signs show the business name from OSM with the kind under it, and a marker with icon and name floats above every named place
 - `scripts/bake.mjs`: floors estimated from footprint and building type (OSM has floors for ~20 of 5,750 buildings): mostly P+1 houses, 4-8 storey blocks
 - `src/missions.js`: getaways ("bekstvo") at real places in Durlan: Pijaca Durlan, betting shops, petrol station, supermarkets, cafés at night. The police come at once; lose them, then drop your passenger at a hideout
+- `src/characters.js` + `src/dogs.js`: the crew is Anta, Žare, Šone and Marta; Leo (Staffordshire terrier) and Ljubica (brown hunting-dog mix) walk at your heels, sit when you stop and ride along in the car (option on the character screen, G in game)
+- `src/gun.js`: you start with a pistol. On foot, click to grab the mouse and click again to shoot; R reloads (12 rounds). Shooting people or police brings the police, and a police car gives up after five hits
+- `src/minimap.js`: dark, game-style minimap and big map with street names, shops and a legend; the title menu flies a drone over Durlan
 - `src/map3d.js` + `scripts/map_labels.mjs`: 3D map of Durlan (B in game, 🧭 button, "3D mapa Durlana" in the menu, or `?map`): drone camera over the whole town, street names, places from OSM by category, house-address search, compass, fly-to and teleport. Labels come from `public/map3d.json`, rebuilt by the bake workflow.
 - `.github/workflows/bake.yml`: downloads and bakes all map data in GitHub Actions (run it from the Actions tab, or push a commit with `[bake]` in the message)
 
