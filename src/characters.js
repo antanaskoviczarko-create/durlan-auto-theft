@@ -40,6 +40,13 @@ CHARACTERS.splice(1, 0, // right after Sima, before the rest of the crew
     cols: { Shirt: '#c98a3a', Pants: '#7a95b8', Shoes: '#6b4a2b', Socks: '#e4b996' }, hair: '#2b1d15', streak: '#efe4cc', extras: ['shaggy'] },
 );
 CHARACTERS.push(...CHARACTERS.splice(CHARACTERS.findIndex(c => c.id === 'boki'), 1)); // Boki goes last in the list
+// Durlan fork: the crew is Anta, Žare, Šone and Marta. Their looks are borrowed from the original figures
+// (big frowning guy, red cap, afro in a flannel, long dark hair); ids are new, so old saves start with the first one.
+{
+  const CREW = [['sima', 'anta', 'Anta'], ['martin', 'zare', 'Žare'], ['boki', 'sone', 'Šone'], ['sasha', 'marta', 'Marta']];
+  const keep = CREW.map(([from, id, name]) => ({ ...CHARACTERS.find(c => c.id === from), id, name }));
+  CHARACTERS.length = 0; CHARACTERS.push(...keep);
+}
 export const charById = id => CHARACTERS.find(c => c.id === id) || CHARACTERS[0];
 
 const FILES = ['punk', 'beach', 'adventurer', 'casual', 'casual2', 'suit', 'man', 'man2', 'woman', 'woman_dress'];

@@ -258,7 +258,7 @@ export class Missions {
       const byName = re => this.data.buildings.filter(b => re.test(b.n || '') || b.sp?.units?.some(u => re.test(u.name || '') || re.test(u.sign?.text || '')));
       const CH = [
         { key: 'market', at: byName(/pijac/i), stars: 2, who: ['Gaga sa pijace', 'Tasa Mesar', 'Bata Ribar'], pay: 110 },
-        { key: 'betting', at: unitAt(['betting']), stars: 3, who: ['Šone', 'Mile Kombinator', 'Cane Tiket'], pay: 150 },
+        { key: 'betting', at: unitAt(['betting']), stars: 3, who: ['Mile Kombinator', 'Cane Tiket', 'Bata Tiket'], pay: 150 },
         { key: 'fuel', at: unitAt(['fuel']), stars: 2, who: ['Žika', 'Gile', 'Raša'], pay: 95 },
         { key: 'bar', at: unitAt(['cafe', 'bar', 'kafana']), stars: 2, who: ['Bane', 'Zoki', 'Dule'], pay: 120, night: true },
         { key: 'shop', at: unitAt(['supermarket']), stars: 1, who: ['Joca', 'Mali Pera', 'Toza'], pay: 70 },

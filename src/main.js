@@ -20,6 +20,7 @@ import { createMap3D } from './map3d.js';
 import { skyEnvironment, skyDome, contactShadows } from './look.js';
 import { createPoiMarkers } from './poimarkers.js';
 import { createGun } from './gun.js';
+import { createDogs } from './dogs.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -135,6 +136,7 @@ async function main() {
   const police = new Police({ RAPIER, world, scene, graph, H: HR, model: MODELS.z101 || MODELS[MKEYS[0]], camera, traffic, wantedEl: $('wanted'), bustedEl: $('busted') });
   // the pistol you start with (gun.js): left click fires on foot, R reloads
   GUN = createGun({ scene, camera, RAPIER, world, H: HR, people, police, traffic }); // attached to the figure in setCharacter
+  const DOGS = createDogs({ scene, H: HR }); // Leo and Ljubica (dogs.js), G calls them / sends them home
   const drawGun = () => { const e = $('weapon'); e.classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); e.innerHTML = `<b>🔫</b><span>${GUN.reloading ? '…' : GUN.ammo}<small>/${GUN.MAG}</small></span>`; $('crosshair').classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); };
   people.onHit(() => police.addHit());
   // cars the player has left behind somewhere (still physical, still drivable)
@@ -159,7 +161,7 @@ async function main() {
     walker.fig = buildFigure(charById(id)); walker.mesh = walker.fig.mesh; walker.mesh.visible = vis; scene.add(walker.mesh);
     if (typeof GUN !== 'undefined' && GUN) GUN.attach(walker.fig);
   };
-  setCharacter('martin');
+  setCharacter('zare');
   const cc = world.createCharacterController(0.05);
   cc.setUp({ x: 0, y: 1, z: 0 }); cc.enableAutostep(0.45, 0.25, true); cc.enableSnapToGround(0.4); cc.setMaxSlopeClimbAngle(0.9);
   walker.body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -50, 0));
@@ -182,6 +184,7 @@ async function main() {
     if (e.code === 'KeyR' && !inCar) GUN.reload();
     if (e.code === 'KeyM') cycleMap();
     if (e.code === 'KeyB') openMap3D();
+    if (e.code === 'KeyG') { const on = DOGS.toggle(); toast(on ? t('dogs.on') : t('dogs.off'), 'info', 2.5); }
     if (e.code === 'KeyT') { timeScale = timeScale === 1 ? 20 : 1; }
     if (e.code === 'KeyL') nextLang();
     if (e.code === 'KeyH') { showHelp = !showHelp; $('help').style.display = showHelp ? '' : 'none'; }
@@ -368,7 +371,7 @@ async function main() {
   // name the station only when it changes, not on every new song
   let lastStation = null;
   radio.onChange(st => { if (st.id === lastStation) return; lastStation = st.id; if (playing && inCar) hint(st.id === 'off' ? t('radio.off') : `📻 ${st.name}`); });
-  let money = 0, charId = 'martin', saveT = 0, lastDay = -1, wasNight = null, told = false;
+  let money = 0, charId = 'zare', saveT = 0, lastDay = -1, wasNight = null, told = false;
   const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const save = () => writeSave({ char: charId, gh, money, done: [...missions.done], races: missions.races });
   const drawMoney = () => {
@@ -619,7 +622,7 @@ async function main() {
   const sfx = createSfx(); let sfxV = 0; const _fw = new THREE.Vector3();
   GAME = { STREAM, RAPIER, DECKS, H, HR, FAR, farCam, people, car, traffic, police, walker, get inCar() { return inCar; }, keys, setHour: h => { gh = Math.floor(gh / 24) * 24 + h; hour = h; }, setGH: v => { gh = v; hour = gh % 24; }, W, graph, world, renderer, scene, camera, missions };
   if (import.meta.env.DEV || /[?&]debug/.test(location.search)) window.__game = GAME; // console hooks for testing only
-  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI; GAME.gun = GUN;
+  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI; GAME.gun = GUN; GAME.dogs = DOGS;
   Object.defineProperty(GAME, 'money', { get: () => money, set: v => { money = v; drawMoney(); } });
   GAME.finish = finish; GAME.jobArrow = jobArrow; GAME.spare = spare; GAME.impacts = impacts; GAME.MODELS = MODELS; Object.defineProperty(GAME, 'racer', { get: () => racer });
 
@@ -761,6 +764,7 @@ async function main() {
     // arrow pointing at the job's destination
     POI.update(camera, map3d.active);
     GUN.update(dt, !inCar && !walker.swimming); drawGun();
+    DOGS.update(dt, { x: walker.mesh.position.x, y: walker.mesh.position.y, z: walker.mesh.position.z, yaw: walker.yaw, inCar, playing, hidden: map3d.active || walker.swimming }, camera);
     const aj = playing && !map3d.active && missions.target();
     jobArrow.visible = !!aj;
     if (aj) {
