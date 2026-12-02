@@ -19,6 +19,7 @@ import { Missions } from './missions.js';
 import { createMap3D } from './map3d.js';
 import { skyEnvironment, skyDome, contactShadows } from './look.js';
 import { createPoiMarkers } from './poimarkers.js';
+import { createGun } from './gun.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -27,7 +28,9 @@ import { CEMETERY } from './missions.js';
 import { GOAL, START_GH, END_GH, dayName, loadSave, writeSave, clearSave, showMenu, selectCharacter, showIntro, showEnding, toast, tickToast } from './story.js';
 
 const $ = id => document.getElementById(id);
-const loadmsg = m => { $('loadmsg').textContent = m; };
+let loadStep = 0;
+const loadmsg = m => { $('loadmsg').textContent = m; const b = document.querySelector('#loadbar i'); if (b) b.style.width = Math.min(100, ++loadStep / 8 * 100) + '%'; };
+let GUN = null;
 let GAME, GAME_MAP3D; // internals for tests and debugging; exposed as window.__game only in dev or with ?debug
 
 // swimmers in the pools and people sunbathing on the loungers
@@ -130,6 +133,9 @@ async function main() {
   traffic.setParked(W.parked.items);
   // wanted level + police (police.js): knocking people over raises the stars
   const police = new Police({ RAPIER, world, scene, graph, H: HR, model: MODELS.z101 || MODELS[MKEYS[0]], camera, traffic, wantedEl: $('wanted'), bustedEl: $('busted') });
+  // the pistol you start with (gun.js): left click fires on foot, R reloads
+  GUN = createGun({ scene, camera, RAPIER, world, H: HR, people, police, traffic }); // attached to the figure in setCharacter
+  const drawGun = () => { const e = $('weapon'); e.classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); e.innerHTML = `<b>🔫</b><span>${GUN.reloading ? '…' : GUN.ammo}<small>/${GUN.MAG}</small></span>`; $('crosshair').classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); };
   people.onHit(() => police.addHit());
   // cars the player has left behind somewhere (still physical, still drivable)
   const spare = [];
@@ -151,6 +157,7 @@ async function main() {
     const vis = walker.mesh ? walker.mesh.visible : false;
     if (walker.mesh) scene.remove(walker.mesh);
     walker.fig = buildFigure(charById(id)); walker.mesh = walker.fig.mesh; walker.mesh.visible = vis; scene.add(walker.mesh);
+    if (typeof GUN !== 'undefined' && GUN) GUN.attach(walker.fig);
   };
   setCharacter('martin');
   const cc = world.createCharacterController(0.05);
@@ -172,6 +179,7 @@ async function main() {
     if (e.code === 'KeyP') goParty();
     if (e.code === 'KeyE' || e.code === 'KeyF') toggleCar();
     if (e.code === 'KeyR' && inCar) car.reset();
+    if (e.code === 'KeyR' && !inCar) GUN.reload();
     if (e.code === 'KeyM') cycleMap();
     if (e.code === 'KeyB') openMap3D();
     if (e.code === 'KeyT') { timeScale = timeScale === 1 ? 20 : 1; }
@@ -182,6 +190,7 @@ async function main() {
   addEventListener('keyup', e => { keys[e.code] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   // Chrome returns a promise that rejects when the lock is refused (just left it, window not focused): not an error
+  renderer.domElement.addEventListener('mousedown', e => { if (e.button === 0 && playing && !inCar && !GAME_MAP3D?.active && document.pointerLockElement === renderer.domElement) GUN.fire({ walker }); });
   renderer.domElement.addEventListener('click', () => { if (GAME_MAP3D?.active) return; try { renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch {} });
   addEventListener('mousemove', e => {
     if (document.pointerLockElement !== renderer.domElement) return;
@@ -256,6 +265,7 @@ async function main() {
         else if (k === 'radio') radio.next();
         else if (k === 'map') cycleMap(true);
         else if (k === 'map3d') openMap3D();
+        else if (k === 'fire') { if (!inCar) GUN.fire({ walker }); }
       };
       const off = e => { e.preventDefault(); b.classList.remove('on'); if (k in touch) touch[k] = false; };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
@@ -558,6 +568,7 @@ async function main() {
     putOnFoot(START.x, START.z, yaw0);
     $('hud').classList.remove('hidden'); playing = true; setMode(); timer.update(); acc = 0;
     if (a !== 'cont') setTimeout(() => { if (playing) toast(t('hud.autosave'), 'info', 5); }, 4000); // people did not know they can come back
+    setTimeout(() => { if (playing) toast(`<b>🔫 ${t('gun.got')}</b><small>${t(MOBILE ? 'gun.how.m' : 'gun.how')}</small>`, 'job', 5); }, a !== 'cont' ? 10000 : 1500);
   }
 
   // shader warm-up: compile every car and character material now instead of when it first comes into view
@@ -608,7 +619,7 @@ async function main() {
   const sfx = createSfx(); let sfxV = 0; const _fw = new THREE.Vector3();
   GAME = { STREAM, RAPIER, DECKS, H, HR, FAR, farCam, people, car, traffic, police, walker, get inCar() { return inCar; }, keys, setHour: h => { gh = Math.floor(gh / 24) * 24 + h; hour = h; }, setGH: v => { gh = v; hour = gh % 24; }, W, graph, world, renderer, scene, camera, missions };
   if (import.meta.env.DEV || /[?&]debug/.test(location.search)) window.__game = GAME; // console hooks for testing only
-  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI;
+  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI; GAME.gun = GUN;
   Object.defineProperty(GAME, 'money', { get: () => money, set: v => { money = v; drawMoney(); } });
   GAME.finish = finish; GAME.jobArrow = jobArrow; GAME.spare = spare; GAME.impacts = impacts; GAME.MODELS = MODELS; Object.defineProperty(GAME, 'racer', { get: () => racer });
 
@@ -696,6 +707,7 @@ async function main() {
       walker.mesh.position.set(walker.prev.x + (t.x - walker.prev.x) * alpha, walker.prev.y + (t.y - walker.prev.y) * alpha - 0.85, walker.prev.z + (t.z - walker.prev.z) * alpha);
       walker.mesh.rotation.y = walker.yaw;
       walker.fig.anim(dt, walker.moving || walker.swimming ? (input.run && !walker.swimming ? 'run' : 'walk') : 'idle', walker.swimming ? 0.6 : 1);
+      GUN.pose(dt, walker.yaw);
     }
     // everything visual below uses the interpolated poses
     const ct = car.mesh.position;
@@ -705,7 +717,7 @@ async function main() {
     // distance culling of town tiles (fog hides the cut); tile spheres are precomputed once
     if ((frames & 3) === 0) for (const m of W.chunkMeshes) {
       const bs = m.userData.bs || (m.userData.bs = (m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere));
-      m.visible = !bs || camera.position.distanceTo(bs.center) - bs.radius < (m.userData.terrain ? 2600 : map3d.active ? map3d.far : VIEW_DIST);
+      m.visible = !bs || camera.position.distanceTo(bs.center) - bs.radius < (m.userData.terrain ? 2600 : map3d.active ? map3d.far : !playing ? 1500 : VIEW_DIST);
     }
     // camera
     let desired, look;
@@ -739,10 +751,16 @@ async function main() {
     camera.position.copy(camPos); camera.lookAt(camLook);
     camera.updateMatrixWorld();
     if (map3d.active) map3d.update(dt);
+    else if (!playing) { // title menu: a slow drone orbit over Durlan instead of a parked car
+      const tt = performance.now() / 1000 * 0.035, R = 560, cx = 40, cz = 20;
+      const px = cx + Math.cos(tt) * R, pz = cz + Math.sin(tt) * R * 0.7;
+      camera.position.set(px, H(px, pz) + 170, pz); camera.lookAt(cx + Math.cos(tt + 1.2) * 120, H(cx, cz) + 10, cz + Math.sin(tt + 1.2) * 90); camera.updateMatrixWorld();
+    }
     { const want = map3d.active ? 1 : 0, k = MAP_STYLE.k.value; if (k !== want) MAP_STYLE.k.value = Math.abs(want - k) < 0.01 ? want : k + (want - k) * Math.min(1, dt * 3); }
     if (map3d.active && map3d.box) { const b = map3d.box; MAP_STYLE.box.value.set(b[0] - 70, b[1] - 70, b[2] + 70, b[3] + 70); }
     // arrow pointing at the job's destination
     POI.update(camera, map3d.active);
+    GUN.update(dt, !inCar && !walker.swimming); drawGun();
     const aj = playing && !map3d.active && missions.target();
     jobArrow.visible = !!aj;
     if (aj) {

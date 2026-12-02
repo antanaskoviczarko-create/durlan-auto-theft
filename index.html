@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-<div id="loading"><div class="title">DURLAN <span>AUTO THEFT</span></div><p class="tagline" data-i18n="tagline">Durlan, Niš, street by street, from the Nišava up to Somborski bulevar, as an open-world game in your browser. One week, a thousand dinars, and the party is on Saturday.</p><a class="powered" href="https://agentchatham.com" target="_blank" rel="noopener" data-i18n="builtWith">Built with AI agents on agentchatham.com</a><a class="powered sink" href="https://sink.fm" target="_blank" rel="noopener">music picked with sink.fm</a><div id="loadmsg">…</div><div class="langsw"><button data-lang="en">EN</button><button data-lang="sr">SR</button></div></div>
+<div id="loading"><div class="title">DURLAN <span>AUTO THEFT</span></div><p class="tagline" data-i18n="tagline">Durlan, Niš, street by street, from the Nišava up to Somborski bulevar, as an open-world game in your browser. One week, a thousand dinars, and the party is on Saturday.</p><a class="powered" href="https://agentchatham.com" target="_blank" rel="noopener" data-i18n="builtWith">Built with AI agents on agentchatham.com</a><a class="powered sink" href="https://sink.fm" target="_blank" rel="noopener">music picked with sink.fm</a><div id="loadbar"><i></i></div><div id="loadmsg">…</div><div class="langsw"><button data-lang="en">EN</button><button data-lang="sr">SR</button></div></div>
 <div id="hud" class="hidden">
   <div id="brand">DURLAN <span>AUTO THEFT</span><a href="https://agentchatham.com" target="_blank" rel="noopener" data-i18n="builtWith">Built with AI agents on agentchatham.com</a><a href="https://sink.fm" target="_blank" rel="noopener" data-i18n="sink"></a></div>
   <div id="clock">09:00</div>
@@ -35,6 +35,8 @@
   <div id="wanted" class="hidden"></div>
   <div id="busted" class="hidden"></div>
   <div id="speed"><span id="kmh">0</span><small>km/h</small></div>
+  <div id="weapon" class="hidden"></div>
+  <div id="crosshair" class="hidden"></div>
   <div id="mode" data-i18n="mode.car"></div>
   <div id="hint"></div>
   <div id="help">
@@ -49,6 +51,7 @@
       <kbd class="w2" data-i18n="help.mouse"></kbd><span data-i18n="help.camera"></span>
       <kbd>M</kbd><kbd>T</kbd><span><span data-i18n="help.minimap"></span> · <span data-i18n="help.time"></span></span>
       <kbd class="w2">B</kbd><span data-i18n="help.map3d"></span>
+      <kbd class="w2" data-i18n="help.click"></kbd><span data-i18n="help.gun"></span>
       <kbd>Q</kbd><kbd>K</kbd><span><span data-i18n="help.quality"></span> · <span data-i18n="help.editor"></span></span>
       <kbd>N</kbd><kbd>P</kbd><span><span data-i18n="help.radio"></span> · <span data-i18n="help.party"></span></span>
       <kbd>L</kbd><kbd>H</kbd><span><span data-i18n="help.lang"></span> · <span data-i18n="help.hide"></span></span>
@@ -59,7 +62,7 @@
   <div id="touch" class="hidden">
     <div class="tleft"><button data-k="left">◀</button><button data-k="right">▶</button></div>
     <div class="tright"><button data-k="brake" class="brake"></button><button data-k="gas" class="gas"></button></div>
-    <div class="ttop"><button data-k="exit"></button><button data-k="reset">↺</button><button data-k="radio">📻</button><button data-k="map">🗺</button><button data-k="map3d">🧭</button></div>
+    <div class="ttop"><button data-k="exit"></button><button data-k="reset">↺</button><button data-k="radio">📻</button><button data-k="map">🗺</button><button data-k="map3d">🧭</button><button data-k="fire">🔫</button></div>
   </div>
   <div id="rotate" class="hidden" data-i18n="rotate"></div>
   <canvas id="minimap" width="220" height="220"></canvas>

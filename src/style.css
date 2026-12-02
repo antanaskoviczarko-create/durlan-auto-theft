@@ -20,7 +20,7 @@ canvas{display:block}
 #help .keys>span{padding-left:6px;opacity:.92}
 #help kbd{font:bold 11px/1 "Trebuchet MS",Arial,sans-serif;min-width:14px;text-align:center;padding:4px 5px;border-radius:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;color:#fff}
 #help kbd.w2{grid-column:span 2}
-#minimap{position:absolute;left:20px;bottom:20px;border-radius:50%;border:3px solid rgba(0,0,0,.7);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+#minimap{position:absolute;left:20px;bottom:20px;border-radius:50%;border:3px solid #0e1411;box-shadow:0 0 0 2px rgba(245,197,66,.75),0 6px 22px rgba(0,0,0,.55)}
 #credit{position:absolute;left:250px;bottom:8px;font-size:11px;opacity:.7;pointer-events:auto}
 #editor{position:absolute;top:90px;right:20px;width:430px;background:rgba(20,22,26,.88);padding:12px 14px;border-radius:8px;pointer-events:auto;font-size:13px;line-height:2}
 #editor .hdr{font-size:16px;font-weight:bold;color:#f5c542;margin-bottom:4px}#editor .hdr small{font-weight:normal;color:#aaa;font-size:11px;margin-left:6px}
@@ -326,3 +326,19 @@ body.map3d-on #map3dbtn{display:none}
 body.mobile .m3panel{width:calc(100vw - 80px);padding:8px 10px}
 body.mobile .m3chips{max-height:58px;overflow:auto}
 body.mobile .m3hint{display:none}
+
+/* ---------- pistol (src/gun.js) ---------- */
+#weapon{position:absolute;right:24px;bottom:96px;display:flex;align-items:center;gap:10px;background:rgba(10,12,16,.72);border:1px solid rgba(245,197,66,.5);border-radius:10px;padding:6px 14px;font-weight:900;text-shadow:2px 2px 0 #000}
+#weapon b{font-size:24px}#weapon span{font-size:26px;color:#fff}#weapon small{font-size:14px;color:#aaa;margin-left:2px}
+#weapon.hidden,#crosshair.hidden{display:none}
+#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair::before,#crosshair::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+#crosshair::before{left:10px;top:0;width:2px;height:22px}#crosshair::after{top:10px;left:0;height:2px;width:22px}
+body.mobile #weapon{bottom:auto;top:150px;right:12px;padding:4px 10px}body.mobile #weapon b{font-size:18px}body.mobile #weapon span{font-size:18px}
+
+/* ---------- loading and menu polish ---------- */
+#loading{background:radial-gradient(ellipse at 50% 40%,#232a26 0%,#0d100f 70%)}
+#loadbar{width:min(360px,70vw);height:6px;margin-top:22px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+#loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ffde7a);border-radius:99px;transition:width .4s ease}
+.overlay#menu{background:linear-gradient(180deg,rgba(8,10,12,.35) 0%,rgba(8,10,12,.15) 40%,rgba(8,10,12,.75) 100%)}
+.overlay#menu .mtitle{text-shadow:0 4px 24px rgba(0,0,0,.6),3px 3px 0 #000}
