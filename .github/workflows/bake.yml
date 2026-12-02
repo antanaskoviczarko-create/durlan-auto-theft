@@ -1,0 +1,55 @@
+name: bake-durlan
+# Downloads the map data for Durlan (OSM, Copernicus DEM, Sentinel-2), bakes it, builds the game
+# and commits the baked files back. Runs on workflow_dispatch, or on a push whose message contains [bake].
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  bake:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[bake]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v5
+      - run: npm ci
+      - name: OSM (Overpass)
+        run: node scripts/fetch_osm.mjs
+      - name: First bake
+        run: node scripts/bake.mjs
+      - name: Copernicus GLO-30 DEM
+        run: |
+          mkdir -p data/dem
+          for t in E021 E022; do n=Copernicus_DSM_COG_10_N43_00_${t}_00_DEM
+          curl -sSfL --retry 4 -o data/dem/N43_00_${t}_00.tif https://copernicus-dem-30m.s3.amazonaws.com/$n/$n.tif; done
+          ls -la data/dem
+      - name: Terrain
+        run: uv run --with numpy --with pillow --with tifffile --with imagecodecs --with scipy --with matplotlib python scripts/terrain.py
+      - name: Sentinel-2 ground texture
+        run: uv run --with numpy --with pillow python scripts/s2_tex.py
+      - name: Trees
+        run: uv run --with numpy --with pillow --with scipy python scripts/s2_trees.py
+      - name: Roof colours
+        run: python3 scripts/roof_colors.py
+      - name: Second bake
+        run: node scripts/bake.mjs
+      - name: Build
+        run: npm run build
+      - name: Commit baked data
+        run: |
+          git config user.name "durlan-bake[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f data/raw.json data/rail.json data/leisure.json data/trees_roofs.json public/svrljig.json public/terrain.json public/ground_town.jpg public/sat_far.jpg
+          git commit -m "Baked Durlan map data" || echo "nothing to commit"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: durlan-dist
+          path: dist

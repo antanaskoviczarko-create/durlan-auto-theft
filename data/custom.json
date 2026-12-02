@@ -1,0 +1,18 @@
+{
+ "_doc": "Hand-made features (local metres: x east, z south). Used by terrain.py (terrain edits) and the game (src/custom.js). Durlan: only the Nisava channel and embankments for now.",
+ "riverNames": [
+  "Nišava"
+ ],
+ "levee": {
+  "bed": -3.2,
+  "bankTop": -0.6,
+  "crest": 1.2,
+  "dWater": 19,
+  "dBank": 24,
+  "dBerm": 30,
+  "dCrestIn": 34,
+  "dCrestOut": 37,
+  "dOut": 42,
+  "blend": 52
+ }
+}
