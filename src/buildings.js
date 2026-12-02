@@ -2,6 +2,7 @@
 // mostly ground-floor (P) or P+1 houses, plastered in pale colours or left in bare brick/block,
 // hipped clay-tile roofs, PVC windows with roller-shutter boxes, a front door with steps.
 import * as THREE from 'three';
+import { weather } from './look.js';
 import { ShapeUtils } from 'three';
 import { makeShopKit } from './shops.js';
 
@@ -179,15 +180,15 @@ const FLOOR = 3, MOD = 3.2, PLINTH = 0.6;
 export function buildBuildings(data, scene, RAPIER, world, fixed, inB, rnd, mark, Hf = () => 0, RI = null) {
   const kit = makeShopKit(ChunkedBuf);
   const H = houseAtlas(false), B = houseAtlas(true), A = blockAtlas(), PU = publicAtlas(), roofTex = roofTileTex();
-  const mk = (t, extra = {}) => new THREE.MeshStandardMaterial({ map: t.map, emissiveMap: t.emi, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0, vertexColors: true, roughness: 0.88, side: THREE.DoubleSide, ...extra });
+  const mk = (t, extra = {}) => weather(new THREE.MeshStandardMaterial({ map: t.map, emissiveMap: t.emi, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0, vertexColors: true, roughness: 0.88, side: THREE.DoubleSide, ...extra }));
   const mats = { house: mk(H), brick: mk(B), block: mk(A), pub: mk(PU) };
-  const wallP = { house: new THREE.MeshStandardMaterial({ map: plainWall(false), vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
-    brick: new THREE.MeshStandardMaterial({ map: plainWall(true), vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }) };
+  const wallP = { house: weather(new THREE.MeshStandardMaterial({ map: plainWall(false), vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })),
+    brick: weather(new THREE.MeshStandardMaterial({ map: plainWall(true), vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })) };
   // window glass of street facades: some panes light up at night (emissive), the rest stay dark
   const glassLitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.15, metalness: 0.4, emissive: new THREE.Color('#ffc870'), emissiveIntensity: 0, side: THREE.DoubleSide });
   const glassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.15, metalness: 0.4, side: THREE.DoubleSide });
   const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, vertexColors: true, roughness: 0.75, side: THREE.DoubleSide });
-  const plainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+  const plainMat = weather(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
   const bufs = { house: new ChunkedBuf(), brick: new ChunkedBuf(), block: new ChunkedBuf(), pub: new ChunkedBuf() }, roof = new ChunkedBuf(), plain = new ChunkedBuf();
   const pbufs = { house: new ChunkedBuf(), brick: new ChunkedBuf() }, glassLit = new ChunkedBuf(), glass = new ChunkedBuf();
   const allBufs = [...Object.values(bufs), ...Object.values(pbufs), glassLit, glass, roof, plain];

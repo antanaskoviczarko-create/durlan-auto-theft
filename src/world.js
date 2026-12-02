@@ -1,6 +1,7 @@
 // Builds the static Svrljig world on real terrain: satellite-textured ground, draped roads and river,
 // buildings, yards, trees detected from imagery, street lamps. Three.js meshes + Rapier colliders.
 import * as THREE from 'three';
+import { weather } from './look.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Buf, ChunkedBuf, buildBuildings, chunkedInstances, chunkMeshes, CHUNK } from './buildings.js';
 import { buildYards } from './yards.js';
@@ -140,7 +141,7 @@ export async function buildWorld(data, scene, RAPIER, world, T, base) {
   // ground overlays (water, roads, lines, sidewalks) take the terrain's long haze, or they would show as sky-coloured
   // ribbons across the visible hills
   const mk = (f, extra = {}) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f, side: THREE.DoubleSide, ...extra }); m.onBeforeCompile = sh => terrainFog(sh); return m; };
-  for (const [buf, mat] of [[waterBuf, mk(-2, { roughness: 0.5, metalness: 0 })], [roadBuf, mk(-3)], [lineBuf, mk(-4)]]) {
+  for (const [buf, mat] of [[waterBuf, mk(-2, { roughness: 0.5, metalness: 0 })], [roadBuf, weather(mk(-3), 'road')], [lineBuf, mk(-4)]]) {
     const g = buf.geometry();
     if (buf === waterBuf) { const n = g.getAttribute('normal'); for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, Math.sign(n.getY(i - i % 3)) || 1, 0); n.needsUpdate = true; } // flat water: the quads wind both ways, so keep each face's side (DoubleSide flips back faces), no stripes
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m);

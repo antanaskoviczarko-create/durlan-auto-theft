@@ -91,6 +91,10 @@ for (const b of town.buildings) {
   places.push({ n: b.n, k: c === 'edu' ? 'Škola' : c === 'landmark' ? 'Zgrada' : '', c, i: c === 'edu' ? '🏫' : /pijaca/i.test(b.n) ? '🥕' : '🏢', x: r1(x), z: r1(z), ad: b.ad || '', h: '', named: true });
 }
 
+// Durlan fork: the safehouse (src/safehouse.js)
+{ const sh = town.buildings.find(b => b.ad === 'Žikice Jovanovića Španca 48');
+  if (sh) places.push({ n: 'Safehouse', k: 'Safehouse', c: 'safe', i: '🏠', x: r1(sh.o[0]), z: r1(sh.o[1]), ad: sh.ad, h: '', named: true }); }
+
 // ---------- house addresses (search)
 const addr = [];
 const seen = new Set();

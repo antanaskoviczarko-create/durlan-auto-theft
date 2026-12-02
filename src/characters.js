@@ -83,7 +83,7 @@ function plaid(mat, [a, b, k, ln = '#b39e80', lk = 0.25]) {
 function paint(mesh, cols, skin) {
   const one = m => { const c = m.clone(); const want = c.name === 'Skin' ? skin : cols[c.name];
     if (want?.plaid) plaid(c, want.plaid); else if (want) c.color.set(want);
-    c.flatShading = true; c.roughness = 0.85; c.metalness = 0; return c; };
+    c.flatShading = false; c.roughness = c.name === 'Skin' ? 0.62 : 0.82; c.metalness = 0; return c; }; // smooth shading: rounder, less blocky people
   mesh.material = Array.isArray(mesh.material) ? mesh.material.map(one) : one(mesh.material);
   mesh.castShadow = true; mesh.frustumCulled = false;
 }
