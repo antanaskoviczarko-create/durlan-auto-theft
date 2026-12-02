@@ -16,7 +16,7 @@ const STR = {
 };
 const T = (k, v) => { let s = (STR[lang] || STR.en)[k] ?? STR.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace(`{${a}}`, b); return s; };
 const CATS = [['streets', '🛣'], ['food', '☕'], ['shop', '🛒'], ['health', '💊'], ['edu', '🏫'], ['service', '🏦'], ['car', '🔧'], ['fun', '🎲'], ['landmark', '🏢'], ['jobs', '💰']];
-const CAT_COL = { food: '#ff9f43', shop: '#4dabf7', health: '#51cf66', edu: '#ffd43b', service: '#b197fc', car: '#adb5bd', fun: '#ff6b6b', landmark: '#e9ecef' };
+const CAT_COL = { safe: '#3ee06b', food: '#ff9f43', shop: '#4dabf7', health: '#51cf66', edu: '#ffd43b', service: '#b197fc', car: '#adb5bd', fun: '#ff6b6b', landmark: '#e9ecef' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'dj');
 const ease = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -115,7 +115,7 @@ export function createMap3D({ THREE, scene, camera, renderer, H, base, getPlayer
     for (const s of data.stations) cand.push({ p: 3, x: s.x, z: s.z, y: 6, html: `🚉 ${esc(s.n)}`, cls: 'm3l m3poi', w: s.n.length * 7 + 26, h: 20, click: () => select({ ...s, k: '', i: '🚉' }) });
     if (filt.jobs) for (const j of getJobs?.() || []) { const d = dist(j.x, j.z); if (d < reach) cand.push({ p: j.ring ? 0.8 : 4, x: j.x, z: j.z, y: 5, html: j.pay ? `💰 ${j.pay}` : '🎯', cls: 'm3l m3job', w: 52, h: 20, col: j.col }); }
     for (const pc of data.places) {
-      if (!filt[pc.c]) continue;
+      if (!filt[pc.c] && pc.c !== 'safe') continue;
       const d = dist(pc.x, pc.z); if (d > reach * (pc.named ? 1 : 0.6)) continue;
       cand.push({ p: 5 + d / 1000 + (pc.named ? 0 : 1), x: pc.x, z: pc.z, y: 7, html: `<span class="ic">${pc.i}</span><span class="tx">${esc(pc.n)}</span>`, cls: `m3l m3poi ${rig.d > 1100 ? 'dot' : ''}`, w: rig.d > 1100 ? 22 : pc.n.length * 7 + 30, h: 20, col: CAT_COL[pc.c], click: () => select(pc) });
     }

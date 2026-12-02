@@ -20,6 +20,9 @@ import { createMap3D } from './map3d.js';
 import { skyEnvironment, skyDome, contactShadows } from './look.js';
 import { createPoiMarkers } from './poimarkers.js';
 import { createGun } from './gun.js';
+import { createDogs } from './dogs.js';
+import { createSafehouse } from './safehouse.js';
+import { addGraffiti } from './graffiti.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -30,7 +33,7 @@ import { GOAL, START_GH, END_GH, dayName, loadSave, writeSave, clearSave, showMe
 const $ = id => document.getElementById(id);
 let loadStep = 0;
 const loadmsg = m => { $('loadmsg').textContent = m; const b = document.querySelector('#loadbar i'); if (b) b.style.width = Math.min(100, ++loadStep / 8 * 100) + '%'; };
-let GUN = null;
+let GUN = null, GAME_GRAF = 0;
 let GAME, GAME_MAP3D; // internals for tests and debugging; exposed as window.__game only in dev or with ?debug
 
 // swimmers in the pools and people sunbathing on the loungers
@@ -100,6 +103,7 @@ async function main() {
   const ENV = skyEnvironment(renderer, scene), DOME = skyDome(FAR.scene);
   { const cs = contactShadows(data, H, ([x, z]) => x >= W.bounds.minX && x <= W.bounds.maxX && z >= W.bounds.minZ && z <= W.bounds.maxZ); scene.add(cs); }
   const POI = await createPoiMarkers({ scene, base: import.meta.env.BASE_URL, H: HR, data });
+  GAME_GRAF = addGraffiti({ scene, data, H: HR }); // Knjaževačka (graffiti.js)
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
   scene.fog = new THREE.Fog('#a8c8e8', 150, 560);
@@ -129,12 +133,13 @@ async function main() {
   car.takeHeadlight(); car.mesh.visible = false; car.body.setEnabled(false); car.hidden = true;
 
   const traffic = new Traffic(RAPIER, world, scene, graph, LOW ? 10 : 18, HR, Object.fromEntries(Object.entries(MODELS).filter(([, m]) => !m.noTraffic)));
-  const people = new People(data, scene, HR, { max: LOW ? 60 : 110, yard: LOW ? 25 : 50, extra: poolSpots(W.pool), camera });
+  const people = new People(data, scene, HR, { max: LOW ? 110 : 230, yard: LOW ? 40 : 90, extra: poolSpots(W.pool), camera }); // Durlan fork: twice the people
   traffic.setParked(W.parked.items);
   // wanted level + police (police.js): knocking people over raises the stars
   const police = new Police({ RAPIER, world, scene, graph, H: HR, model: MODELS.z101 || MODELS[MKEYS[0]], camera, traffic, wantedEl: $('wanted'), bustedEl: $('busted') });
   // the pistol you start with (gun.js): left click fires on foot, R reloads
   GUN = createGun({ scene, camera, RAPIER, world, H: HR, people, police, traffic }); // attached to the figure in setCharacter
+  const DOGS = createDogs({ scene, H: HR }); // Leo and Ljubica (dogs.js), G calls them / sends them home
   const drawGun = () => { const e = $('weapon'); e.classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); e.innerHTML = `<b>🔫</b><span>${GUN.reloading ? '…' : GUN.ammo}<small>/${GUN.MAG}</small></span>`; $('crosshair').classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); };
   people.onHit(() => police.addHit());
   // cars the player has left behind somewhere (still physical, still drivable)
@@ -159,7 +164,7 @@ async function main() {
     walker.fig = buildFigure(charById(id)); walker.mesh = walker.fig.mesh; walker.mesh.visible = vis; scene.add(walker.mesh);
     if (typeof GUN !== 'undefined' && GUN) GUN.attach(walker.fig);
   };
-  setCharacter('martin');
+  setCharacter('zare');
   const cc = world.createCharacterController(0.05);
   cc.setUp({ x: 0, y: 1, z: 0 }); cc.enableAutostep(0.45, 0.25, true); cc.enableSnapToGround(0.4); cc.setMaxSlopeClimbAngle(0.9);
   walker.body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -50, 0));
@@ -182,6 +187,7 @@ async function main() {
     if (e.code === 'KeyR' && !inCar) GUN.reload();
     if (e.code === 'KeyM') cycleMap();
     if (e.code === 'KeyB') openMap3D();
+    if (e.code === 'KeyG') { const on = DOGS.toggle(); toast(on ? t('dogs.on') : t('dogs.off'), 'info', 2.5); }
     if (e.code === 'KeyT') { timeScale = timeScale === 1 ? 20 : 1; }
     if (e.code === 'KeyL') nextLang();
     if (e.code === 'KeyH') { showHelp = !showHelp; $('help').style.display = showHelp ? '' : 'none'; }
@@ -368,9 +374,12 @@ async function main() {
   // name the station only when it changes, not on every new song
   let lastStation = null;
   radio.onChange(st => { if (st.id === lastStation) return; lastStation = st.id; if (playing && inCar) hint(st.id === 'off' ? t('radio.off') : `📻 ${st.name}`); });
-  let money = 0, charId = 'martin', saveT = 0, lastDay = -1, wasNight = null, told = false;
+  let money = 0, charId = 'zare', saveT = 0, lastDay = -1, wasNight = null, told = false;
   const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const save = () => writeSave({ char: charId, gh, money, done: [...missions.done], races: missions.races });
+  // safehouse at Žikice Jovanovića Španca 48 (safehouse.js): hide from the police, autosave, sleep until 08:00
+  const SAFE = createSafehouse({ scene, H: HR, data, missions, t });
+  const sleepSafe = () => { const day = Math.floor(gh / 24), next = (gh % 24) < 8 ? day * 24 + 8 : (day + 1) * 24 + 8; gh = next; hour = gh % 24; save(); toast(`<b>😴 ${t('safe.slept')}</b>`, 'ok', 3); };
   const drawMoney = () => {
     $('money').innerHTML = `${money} <small>din</small><i>${t('hud.goal', { goal: GOAL })}</i>`;
     $('money').classList.toggle('ok', money >= GOAL);
@@ -535,6 +544,7 @@ async function main() {
     updateStealCar(p);
     missions.hintOnFoot = false;
     missions.update({ px: p.x, pz: p.z, inCar, car, speed: inCar ? car.speed() : 0, gh, dt, money, stars: police.stars });
+    SAFE.update(dt, { x: p.x, z: p.z, playing, police, save, sleep: sleepSafe, hidden: map3d.active });
     updateRacer(p, dt);
     drawJob();
     tickToast(dt);
@@ -619,7 +629,7 @@ async function main() {
   const sfx = createSfx(); let sfxV = 0; const _fw = new THREE.Vector3();
   GAME = { STREAM, RAPIER, DECKS, H, HR, FAR, farCam, people, car, traffic, police, walker, get inCar() { return inCar; }, keys, setHour: h => { gh = Math.floor(gh / 24) * 24 + h; hour = h; }, setGH: v => { gh = v; hour = gh % 24; }, W, graph, world, renderer, scene, camera, missions };
   if (import.meta.env.DEV || /[?&]debug/.test(location.search)) window.__game = GAME; // console hooks for testing only
-  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI; GAME.gun = GUN;
+  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI; GAME.gun = GUN; GAME.dogs = DOGS; GAME.safe = SAFE; GAME.graffiti = GAME_GRAF;
   Object.defineProperty(GAME, 'money', { get: () => money, set: v => { money = v; drawMoney(); } });
   GAME.finish = finish; GAME.jobArrow = jobArrow; GAME.spare = spare; GAME.impacts = impacts; GAME.MODELS = MODELS; Object.defineProperty(GAME, 'racer', { get: () => racer });
 
@@ -761,6 +771,7 @@ async function main() {
     // arrow pointing at the job's destination
     POI.update(camera, map3d.active);
     GUN.update(dt, !inCar && !walker.swimming); drawGun();
+    DOGS.update(dt, { x: walker.mesh.position.x, y: walker.mesh.position.y, z: walker.mesh.position.z, yaw: walker.yaw, inCar, playing, hidden: map3d.active || walker.swimming }, camera);
     const aj = playing && !map3d.active && missions.target();
     jobArrow.visible = !!aj;
     if (aj) {
@@ -803,8 +814,8 @@ async function main() {
     if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').textContent = ''; }
     else if (!inCar) { const wt = walker.body.translation(); $('hint').textContent = missions.hintOnFoot ? t('job.needCar') : missions.hintMoney ? t('race.needMoney', { n: missions.hintMoney }) : stealCar && stealCar !== car && !missions.active && stealCar.body.translation && Math.hypot(wt.x - stealCar.body.translation().x, wt.z - stealCar.body.translation().z) < 6 ? t('job.stealHere') : !car.hidden && Math.hypot(wt.x - ct.x, wt.z - ct.z) < 5 ? t('hint.enter') : ''; }
     const heading = inCar ? walkYaw : walker.yaw;
-    minimap.draw(focus.x, focus.z, heading, traffic.cars, inCar || car.hidden ? null : { x: ct.x, z: ct.z }, police.minimapDots(), playing ? missions.minimapDots(gh, focus.x, focus.z) : null);
-    if (bigMap) minimap.drawFull($('bigmap'), focus.x, focus.z, heading, playing ? missions.minimapDots(gh, focus.x, focus.z) : null);
+    minimap.draw(focus.x, focus.z, heading, traffic.cars, inCar || car.hidden ? null : { x: ct.x, z: ct.z }, police.minimapDots(), playing ? [...missions.minimapDots(gh, focus.x, focus.z), SAFE.blip] : null);
+    if (bigMap) minimap.drawFull($('bigmap'), focus.x, focus.z, heading, playing ? [...missions.minimapDots(gh, focus.x, focus.z), SAFE.blip] : null);
     // arrow over the player pointing at the job's destination
     if (++frames === 3) { $('loading').remove(); console.log(`[svrljig] ready: ${W.buildingCount} buildings, ${W.treeCount} trees, ${traffic.cars.length} AI cars`); flow(); }
   }

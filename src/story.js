@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { t, lang, onLangChange } from './i18n.js';
 import { CHARACTERS, charById, buildFigure } from './characters.js';
+import { dogsWanted, setDogsWanted, bark } from './dogs.js';
 import { STATIONS } from './radio.js';
 
 export const GOAL = 1000;          // dinars needed for the weekend
@@ -65,6 +66,7 @@ export function selectCharacter() {
         <div class="sgrid">${CHARACTERS.map((c, i) => `<button class="scard ${i === cur ? 'on' : ''}" data-i="${i}"><b>${c.name}</b></button>`).join('')}</div>
         <div class="sprev"><canvas width="320" height="400"></canvas>
           <div class="sinfo"><div class="sname">${CHARACTERS[cur].name}</div></div>
+          <button class="sdogs ${dogsWanted() ? 'on' : ''}" data-a="dogs">🐕 ${t('sel.dogs')}<small>${dogsWanted() ? t('sel.dogs.yes') : t('sel.dogs.no')}</small></button>
           <button class="big" data-a="pick">${t('sel.pick', { name: CHARACTERS[cur].name })}</button>
         </div>
       </div>`);
@@ -94,6 +96,7 @@ export function selectCharacter() {
     const done = () => { cancelAnimationFrame(raf); offE(); removeEventListener('keydown', keys); renderer.dispose(); ov.close(); res(CHARACTERS[cur].id); };
     ov.o.addEventListener('click', e => {
       const c = e.target.closest('[data-i]'); if (c) { if (+c.dataset.i === cur && matchMedia('(pointer: coarse)').matches) return; choose(+c.dataset.i); return; }
+      if (e.target.closest('[data-a="dogs"]')) { setDogsWanted(!dogsWanted()); if (dogsWanted()) bark(); ov.draw(); return; }
       if (e.target.closest('[data-a="pick"]')) done();
     });
     const keys = e => { if (e.code === 'ArrowRight' || e.code === 'ArrowDown' || e.code === 'KeyD') choose(cur + 1); if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'KeyA') choose(cur - 1); };
@@ -104,7 +107,7 @@ export function selectCharacter() {
 
 // ---------- Monday morning: the SMS ----------
 export function showIntro(charId) {
-  const friends = CHARACTERS.filter(c => c.id !== charId), from = friends.find(c => c.id === 'martin') || friends[0];
+  const friends = CHARACTERS.filter(c => c.id !== charId), from = friends.find(c => c.id === 'zare') || friends[0];
   return new Promise(res => {
     let step = 0;
     const ov = overlay('intro', () => step === 0 ? `

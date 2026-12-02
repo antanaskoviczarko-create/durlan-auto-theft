@@ -83,3 +83,29 @@ export function contactShadows(data, H, inB) {
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 1;
   return mesh;
 }
+
+// ---------- weathering: soft dirt patches and streaks on walls, grime near the ground; asphalt mottling on roads
+// Cheap value noise in world space, injected after the material's map/colour; no textures, no UVs needed.
+const NOISE = `
+float wHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float wNoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(wHash(i), wHash(i + vec3(1,0,0)), f.x), mix(wHash(i + vec3(0,1,0)), wHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(wHash(i + vec3(0,0,1)), wHash(i + vec3(1,0,1)), f.x), mix(wHash(i + vec3(0,1,1)), wHash(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+export function weather(mat, kind = 'wall') {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev?.call(mat, sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWxP;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWxP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    const body = kind === 'road'
+      ? `float n1 = wNoise(vWxP * 0.35), n2 = wNoise(vWxP * 2.7), n3 = wNoise(vWxP * 0.06);
+         diffuseColor.rgb *= 0.86 + 0.16 * n1 + 0.08 * n2 - 0.1 * smoothstep(0.72, 0.8, n3);`
+      : `float n1 = wNoise(vWxP * vec3(0.45, 0.12, 0.45)), n2 = wNoise(vWxP * 1.9), streak = wNoise(vec3(vWxP.x * 1.3, vWxP.y * 0.08, vWxP.z * 1.3));
+         float k = 0.9 + 0.1 * n1 + 0.05 * n2 - 0.08 * smoothstep(0.55, 0.9, streak);
+         diffuseColor.rgb *= k;`;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWxP;' + NOISE)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + body);
+  };
+  mat.customProgramCacheKey = () => 'weather-' + kind;
+  return mat;
+}

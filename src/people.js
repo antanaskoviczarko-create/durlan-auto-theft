@@ -22,7 +22,7 @@ export class People {
     }
     this.paths = this.paths.filter(p => p.length > 1).map(p => { const cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { p, cum, L: cum[cum.length - 1] }; }).filter(q => q.L > 8);
     // density: highest where the game starts (town centre), fading with distance, ~0 outside town
-    this.density = (x, z) => { const d = Math.hypot(x, z); return d < 180 ? 1 : d > 1300 ? 0.01 : Math.exp(-(d - 180) / 260); };
+    this.density = (x, z) => { const d = Math.hypot(x, z); return d < 650 ? 1 : d > 1500 ? 0.15 : 0.15 + 0.85 * Math.exp(-(d - 650) / 300); }; // Durlan fork: the whole neighbourhood is town
 
     const G = humanGeos(), mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, vertexColors: true });
     const total = this.max + this.yardMax;

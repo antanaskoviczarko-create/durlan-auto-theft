@@ -35,7 +35,7 @@ export async function createPoiMarkers({ scene, base, H, data }) {
   };
   const items = [];
   for (const p of places) {
-    if (!p.named) continue;
+    if (!p.named || p.c === 'safe') continue; // the safehouse has its own sign
     const { t, w, h } = board(p.i, p.n, p.k && p.k !== p.n ? p.k : '', COL[p.c] || '#fff');
     const m = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false });
     const s = new THREE.Sprite(m); s.center.set(0.5, 0);

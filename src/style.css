@@ -342,3 +342,14 @@ body.mobile #weapon{bottom:auto;top:150px;right:12px;padding:4px 10px}body.mobil
 #loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ffde7a);border-radius:99px;transition:width .4s ease}
 .overlay#menu{background:linear-gradient(180deg,rgba(8,10,12,.35) 0%,rgba(8,10,12,.15) 40%,rgba(8,10,12,.75) 100%)}
 .overlay#menu .mtitle{text-shadow:0 4px 24px rgba(0,0,0,.6),3px 3px 0 #000}
+
+/* ---------- dogs option on the character screen (src/dogs.js) ---------- */
+.sdogs{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;margin:8px 0;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:bold 14px "Trebuchet MS",Arial,sans-serif;cursor:pointer;opacity:.7}
+.sdogs.on{opacity:1;border-color:#f5c542;background:rgba(245,197,66,.14)}
+.sdogs small{font-weight:normal;opacity:.75}
+
+/* ---------- safehouse (src/safehouse.js) ---------- */
+#safehouse{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(8,26,14,.9);border:2px solid #3ee06b;border-radius:14px;padding:12px 18px;min-width:280px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:auto}
+#safehouse.hidden{display:none}
+#safehouse b{display:block;color:#3ee06b;font-size:20px;letter-spacing:1px}#safehouse small{display:block;opacity:.7;margin:2px 0 8px}
+#safehouse .sbtns{margin-top:10px}#safehouse button{background:#3ee06b;color:#05260f;border:0;border-radius:8px;padding:9px 16px;font:900 14px "Trebuchet MS",Arial,sans-serif;cursor:pointer}
