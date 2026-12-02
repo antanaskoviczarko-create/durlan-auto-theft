@@ -42,13 +42,15 @@ jobs:
         run: python3 scripts/roof_colors.py
       - name: Second bake
         run: node scripts/bake.mjs
+      - name: 3D map labels
+        run: node scripts/map_labels.mjs
       - name: Build
         run: npm run build
       - name: Commit baked data
         run: |
           git config user.name "durlan-bake[bot]"
           git config user.email "actions@users.noreply.github.com"
-          git add -f data/raw.json data/rail.json data/leisure.json data/poi.json data/shops.json data/trees_roofs.json public/svrljig.json public/terrain.json public/ground_town.jpg public/sat_far.jpg
+          git add -f data/raw.json data/rail.json data/leisure.json data/poi.json data/shops.json data/trees_roofs.json public/svrljig.json public/terrain.json public/ground_town.jpg public/sat_far.jpg public/map3d.json
           git commit -m "Baked Durlan map data" || echo "nothing to commit"
           git push
       - uses: actions/upload-artifact@v4

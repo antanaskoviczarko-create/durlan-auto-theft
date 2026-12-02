@@ -9,6 +9,7 @@ What changed from the original:
 - titles, story screen, credits and radio renamed for Durlan
 - `npm run build:artifact`: build for the Claude artifact host (models packed as `.glb.json`, see `src/packedglb.js`)
 - `scripts/osm_shops.mjs`: shopfronts and job destinations from OSM shops, cafes, pharmacies etc. (signs show the kind of shop only)
+- `src/map3d.js` + `scripts/map_labels.mjs`: 3D map of Durlan (B in game, 🧭 button, "3D mapa Durlana" in the menu, or `?map`): drone camera over the whole town, street names, places from OSM by category, house-address search, compass, fly-to and teleport. Labels come from `public/map3d.json`, rebuilt by the bake workflow.
 - `.github/workflows/bake.yml`: downloads and bakes all map data in GitHub Actions (run it from the Actions tab, or push a commit with `[bake]` in the message)
 
 The original README follows.

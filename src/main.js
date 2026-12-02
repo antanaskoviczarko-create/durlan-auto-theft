@@ -16,6 +16,7 @@ import { showInAppNotice } from './inapp.js';
 import { Police } from './police.js';
 import { CHARACTERS, charById, buildFigure, loadPeople } from './characters.js';
 import { Missions } from './missions.js';
+import { createMap3D } from './map3d.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -25,7 +26,7 @@ import { GOAL, START_GH, END_GH, dayName, loadSave, writeSave, clearSave, showMe
 
 const $ = id => document.getElementById(id);
 const loadmsg = m => { $('loadmsg').textContent = m; };
-let GAME; // internals for tests and debugging; exposed as window.__game only in dev or with ?debug
+let GAME, GAME_MAP3D; // internals for tests and debugging; exposed as window.__game only in dev or with ?debug
 
 // swimmers in the pools and people sunbathing on the loungers
 function poolSpots(P) {
@@ -167,6 +168,7 @@ async function main() {
     if (e.code === 'KeyE' || e.code === 'KeyF') toggleCar();
     if (e.code === 'KeyR' && inCar) car.reset();
     if (e.code === 'KeyM') cycleMap();
+    if (e.code === 'KeyB') openMap3D();
     if (e.code === 'KeyT') { timeScale = timeScale === 1 ? 20 : 1; }
     if (e.code === 'KeyL') nextLang();
     if (e.code === 'KeyH') { showHelp = !showHelp; $('help').style.display = showHelp ? '' : 'none'; }
@@ -175,7 +177,7 @@ async function main() {
   addEventListener('keyup', e => { keys[e.code] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   // Chrome returns a promise that rejects when the lock is refused (just left it, window not focused): not an error
-  renderer.domElement.addEventListener('click', () => { try { renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch {} });
+  renderer.domElement.addEventListener('click', () => { if (GAME_MAP3D?.active) return; try { renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch {} });
   addEventListener('mousemove', e => {
     if (document.pointerLockElement !== renderer.domElement) return;
     camYaw -= e.movementX * 0.003; camPitch = Math.max(-0.2, Math.min(1.2, camPitch + e.movementY * 0.003));
@@ -248,6 +250,7 @@ async function main() {
         else if (k === 'reset') { if (inCar) car.reset(); }
         else if (k === 'radio') radio.next();
         else if (k === 'map') cycleMap(true);
+        else if (k === 'map3d') openMap3D();
       };
       const off = e => { e.preventDefault(); b.classList.remove('on'); if (k in touch) touch[k] = false; };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
@@ -533,7 +536,9 @@ async function main() {
   // menus → character → SMS → play
   async function flow() {
     const sv = loadSave();
+    if (!flow.mapShown && /[?&]map\b/.test(location.search)) { flow.mapShown = true; await map3d.open({ overview: true }); }
     const a = await showMenu(sv);
+    if (a === 'map') { await map3d.open({ overview: true }); return flow(); }
     if (a === 'about') { await showEnding({ about: true }); return flow(); }
     if (a === 'cont' && sv) { charId = sv.char; gh = Math.max(START_GH, sv.gh); money = sv.money || 0; for (const id of sv.done || []) missions.done.add(id); if (sv.races) missions.races = sv.races; }
     else { clearSave(); charId = await selectCharacter(); setFemale(charById(charId).f); gh = START_GH; money = 0; await showIntro(charId); }
@@ -559,6 +564,32 @@ async function main() {
     scene.remove(g);
   }
 
+  // 3D map (B / 🧭 / title menu / ?map): drone camera over the whole town, labels, search, teleport
+  let map3dSaved = null;
+  const map3d = createMap3D({
+    THREE, scene, camera, renderer, H: HR, base: import.meta.env.BASE_URL, mobile: MOBILE,
+    getPlayer: () => { if (!playing) return null; const p = inCar ? car.mesh.position : walker.mesh.position; return { x: p.x, z: p.z }; },
+    getJobs: () => { if (!playing) return []; const p = inCar ? car.mesh.position : walker.mesh.position; return missions.minimapDots(gh, p.x, p.z).slice(0, 25); },
+    teleport: (x, z) => { if (!playing) return; const sp = missions.sidewalkPoint(x, z) || { x, z }; putOnFoot(sp.x, sp.z, sp.yaw ?? walkYaw); },
+    onEnter: () => {
+      map3dSaved = { far: camera.far, near: camera.near, fogN: scene.fog.near, fogF: scene.fog.far, bigMap };
+      if (bigMap) cycleMap();
+      camera.far = 9000; camera.near = 1; camera.updateProjectionMatrix(); farCam.far = Math.max(farCam.far, 30000); farCam.updateProjectionMatrix();
+      scene.fog.near = 2500; scene.fog.far = 9000; for (const k in keys) keys[k] = false; for (const k in touch) touch[k] = false;
+      for (const m of W.chunkMeshes) m.visible = true; jobArrow.visible = false;
+      STREAM.update(0, 0, Infinity);
+    },
+    onExit: () => {
+      const s = map3dSaved; if (!s) return;
+      camera.far = s.far; camera.near = s.near; camera.updateProjectionMatrix();
+      scene.fog.near = s.fogN; scene.fog.far = s.fogF; first = true; timer.update(); acc = 0;
+      const p = inCar ? car.body.translation() : walker.body.translation(); STREAM.update(p.x, p.z, Infinity);
+    },
+  });
+  function openMap3D(o) { if (!map3d.active) map3d.open(o); }
+  GAME_MAP3D = map3d;
+  $('map3dbtn').addEventListener('click', () => openMap3D());
+
   // main loop
   const timer = new THREE.Timer(); const STEP = 1 / 60; let acc = 0;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -566,7 +597,7 @@ async function main() {
   const sfx = createSfx(); let sfxV = 0; const _fw = new THREE.Vector3();
   GAME = { STREAM, RAPIER, DECKS, H, HR, FAR, farCam, people, car, traffic, police, walker, get inCar() { return inCar; }, keys, setHour: h => { gh = Math.floor(gh / 24) * 24 + h; hour = h; }, setGH: v => { gh = v; hour = gh % 24; }, W, graph, world, renderer, scene, camera, missions };
   if (import.meta.env.DEV || /[?&]debug/.test(location.search)) window.__game = GAME; // console hooks for testing only
-  GAME.missions = missions; GAME.radio = radio;
+  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d;
   Object.defineProperty(GAME, 'money', { get: () => money, set: v => { money = v; drawMoney(); } });
   GAME.finish = finish; GAME.jobArrow = jobArrow; GAME.spare = spare; GAME.impacts = impacts; GAME.MODELS = MODELS; Object.defineProperty(GAME, 'racer', { get: () => racer });
 
@@ -631,11 +662,12 @@ async function main() {
     if (quality > 0 && frames > 60 && perfFrames < 180) { perfFrames++; perfTime += rawDt; if (perfFrames === 180 && perfTime / 180 > 1 / 40 && !navigator.webdriver) { setQuality(0); } }
     // daylight (6–22 h) runs slow, night fast: 1 game hour = 40 s by day, 10 s by night (~12 min per full day)
     const secPerHour = hour >= 6 && hour < 22 ? 40 : 10;
-    if (playing) { gh += dt * timeScale / secPerHour; hour = gh % 24; }
+    const live = playing && !map3d.active;
+    if (live) { gh += dt * timeScale / secPerHour; hour = gh % 24; }
     const prevNight = lastNightK;
     acc += dt; let n = 0;
-    if (playing) while (acc >= STEP && n++ < 5) { step(STEP, prevNight); acc -= STEP; }
-    if (n >= 5 || !playing) acc = 0;
+    if (live) while (acc >= STEP && n++ < 5) { step(STEP, prevNight); acc -= STEP; }
+    if (n >= 5 || !live) acc = 0;
     const alpha = acc / STEP;
     if (inCar) { car.takeHeadlight(); car.setFull(true); }
     for (const s of spare) if (s.full && s !== car) s.setFull(false);
@@ -662,7 +694,7 @@ async function main() {
     // distance culling of town tiles (fog hides the cut); tile spheres are precomputed once
     if ((frames & 3) === 0) for (const m of W.chunkMeshes) {
       const bs = m.userData.bs || (m.userData.bs = (m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere));
-      m.visible = !bs || camera.position.distanceTo(bs.center) - bs.radius < (m.userData.terrain ? 2600 : VIEW_DIST);
+      m.visible = !bs || camera.position.distanceTo(bs.center) - bs.radius < (m.userData.terrain ? 2600 : map3d.active ? map3d.far : VIEW_DIST);
     }
     // camera
     let desired, look;
@@ -695,8 +727,9 @@ async function main() {
     camPos.y = Math.max(camPos.y, H(camPos.x, camPos.z) + 0.8);
     camera.position.copy(camPos); camera.lookAt(camLook);
     camera.updateMatrixWorld();
+    if (map3d.active) map3d.update(dt);
     // arrow pointing at the job's destination
-    const aj = playing && missions.target();
+    const aj = playing && !map3d.active && missions.target();
     jobArrow.visible = !!aj;
     if (aj) {
       // pinned near the top of the screen: a fixed spot in front of the camera, above the centre of view
