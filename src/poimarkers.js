@@ -39,9 +39,9 @@ export async function createPoiMarkers({ scene, base, H, data }) {
     const { t, w, h } = board(p.i, p.n, p.k && p.k !== p.n ? p.k : '', COL[p.c] || '#fff');
     const m = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false });
     const s = new THREE.Sprite(m); s.center.set(0.5, 0);
-    const k = 0.022; s.userData = { w: w * k, h: h * k };
+    const k = p.big ? 0.05 : 0.022; s.userData = { w: w * k, h: h * k, far: p.big ? 650 : 180 }; // landmarks: bigger, seen from far
     s.scale.set(w * k, h * k, 1);
-    s.position.set(p.x, H(p.x, p.z) + Math.max(4.5, Math.min(26, bh(p.x, p.z))), p.z);
+    s.position.set(p.x, H(p.x, p.z) + (p.top || Math.max(4.5, Math.min(26, bh(p.x, p.z)))), p.z);
     s.visible = false; s.renderOrder = 3; scene.add(s); items.push(s);
   }
   return {
@@ -49,10 +49,10 @@ export async function createPoiMarkers({ scene, base, H, data }) {
     update(cam, hidden) {
       for (const s of items) {
         const d = cam.position.distanceTo(s.position);
-        const on = !hidden && d < 180 && d > 6;
+        const far = s.userData.far, on = !hidden && d < far && d > 6;
         s.visible = on; if (!on) continue;
-        s.material.opacity = Math.min(1, (180 - d) / 50);
-        const k = 0.75 + Math.min(1.6, d / 70); // grow with distance a little, so far ones stay readable
+        s.material.opacity = Math.min(1, (far - d) / 50);
+        const k = 0.75 + Math.min(far > 200 ? 3 : 1.6, d / 70); // grow with distance a little, so far ones stay readable
         s.scale.set(s.userData.w * k, s.userData.h * k, 1);
       }
     },

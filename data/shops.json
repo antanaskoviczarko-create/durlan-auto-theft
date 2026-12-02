@@ -782,7 +782,7 @@
     }
    },
    {
-    "kind": "bakery",
+    "kind": "confectionery",
     "x": [
      0.5,
      1
@@ -790,9 +790,9 @@
     "name": "Slatka kuća",
     "sign": {
      "text": "SLATKA KUĆA",
-     "bg": "#c8862e",
+     "bg": "#e2557f",
      "fg": "#ffffff",
-     "sub": "PEKARA",
+     "sub": "POSLASTIČARNICA",
      "type": "board",
      "where": "fascia"
     }
@@ -1383,13 +1383,14 @@
      0,
      1
     ],
-    "name": "Škola",
+    "name": "OŠ „Miroslav Antić”",
     "sign": {
      "fg": "#20406a",
-     "text": "ŠKOLA",
+     "text": "OŠ „MIROSLAV ANTIĆ”",
      "bg": "#f3efe3",
      "type": "board",
-     "where": "fascia"
+     "where": "fascia",
+     "sub": "OSNOVNA ŠKOLA"
     }
    }
   ]

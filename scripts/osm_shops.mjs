@@ -85,6 +85,12 @@ for (const [id, kinds] of byB) {
     return { kind: k, x: [+(i / n).toFixed(2), +((i + 1) / n).toFixed(2)], name: real || d.name, sign: { ...sign, type: 'board', where: 'fascia' } };
   }) };
 }
+// Durlan fork: landmarks with their real signs (keyed by OSM way id)
+const LANDMARKS = {
+  839893264: u => u.name === 'Slatka kuća' && Object.assign(u, { kind: 'confectionery', sign: { ...u.sign, text: 'SLATKA KUĆA', sub: 'POSLASTIČARNICA', bg: '#e2557f', fg: '#ffffff' } }),
+  1418387964: u => Object.assign(u, { name: 'OŠ „Miroslav Antić”', sign: { ...u.sign, text: 'OŠ „MIROSLAV ANTIĆ”', sub: 'OSNOVNA ŠKOLA', bg: '#f3efe3', fg: '#20406a' } }),
+};
+for (const [id, fix] of Object.entries(LANDMARKS)) for (const u of out[id]?.units || []) fix(u);
 fs.writeFileSync(new URL('../data/shops.json', import.meta.url), JSON.stringify(out, null, 1));
 const cnt = {}; for (const l of byB.values()) for (const { k } of l) cnt[k] = (cnt[k] || 0) + 1;
 console.log(`data/shops.json: ${byB.size} buildings, ${placed} POIs placed, ${skipped} too far from a building`, cnt);
