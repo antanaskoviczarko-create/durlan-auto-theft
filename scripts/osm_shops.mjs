@@ -2,8 +2,8 @@
 //   node scripts/osm_shops.mjs   (after fetch_osm.mjs, before bake.mjs)
 // Reads data/poi.json (shops, cafes, pharmacies... as nodes or building ways) and data/raw.json (buildings),
 // puts each POI on the building it stands in (or the nearest one within 20 m) and writes data/shops.json in the
-// format bake.mjs expects. Signs name the kind of shop, never the business (same rule as the original repo),
-// with the default sign colours per kind from data/shop_kinds.json.
+// format bake.mjs expects. Durlan fork: the sign shows the business name from OSM (ODbL) with the kind of shop under it,
+// or just the kind when OSM has no name; default sign colours per kind come from data/shop_kinds.json.
 import fs from 'node:fs';
 import { latin } from './latin.mjs';
 
@@ -57,9 +57,9 @@ const inside = ([x, z], p) => { let ins = false; for (let i = 0, j = p.length - 
 const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 
 const byB = new Map(); let placed = 0, skipped = 0;
-const add = (id, k) => { if (!byB.has(id)) byB.set(id, []); const l = byB.get(id); if (l.length < 4) l.push(k); };
+const add = (id, k, name) => { if (!byB.has(id)) byB.set(id, []); const l = byB.get(id); if (l.length < 4 && !l.some(u => u.k === k && u.name === name)) l.push({ k, name: (name || '').trim() }); };
 // building ways that carry a shop tag themselves
-for (const b of B) { const k = kindOf(b.tags); if (k && b.tags.building !== 'yes' || k && (b.tags.shop || b.tags.amenity)) { add(b.id, k); placed++; } }
+for (const b of B) { const k = kindOf(b.tags); if (k && b.tags.building !== 'yes' || k && (b.tags.shop || b.tags.amenity)) { add(b.id, k, b.tags.name); placed++; } }
 const self = new Set(B.filter(b => kindOf(b.tags)).map(b => b.id));
 for (const e of poi.elements) {
   if (!e.tags || self.has(e.id)) continue;
@@ -71,16 +71,20 @@ for (const e of poi.elements) {
     if (inside(c, b.p)) { best = b; bd = 0; break; }
     for (let i = 0; i < b.p.length - 1; i++) { const d = segD(c[0], c[1], b.p[i], b.p[i + 1]); if (d < bd) { bd = d; best = b; } }
   }
-  if (best) { add(best.id, k); placed++; } else skipped++;
+  if (best) { add(best.id, k, e.tags.name); placed++; } else skipped++;
 }
 const out = {};
 for (const [id, kinds] of byB) {
   const n = kinds.length;
-  out[id] = { id, ok: true, units: kinds.map((k, i) => {
+  out[id] = { id, ok: true, units: kinds.map(({ k, name: name0 }, i) => {
+    let name = name0;
     const d = KINDS[k] || KINDS.other || { name: 'Radnja', sign: { text: 'RADNJA', bg: '#f2f2ee', fg: '#222222' } };
-    return { kind: k, x: [+(i / n).toFixed(2), +((i + 1) / n).toFixed(2)], name: d.name, sign: { ...d.sign, type: 'board', where: 'fascia' } };
+    if (/^\d{5}\b/.test(name || '')) name = 'Pošta ' + name.match(/^\d{5}/)[0]; // post offices are named by their post code
+    const real = name && name.toLowerCase() !== (d.name || '').toLowerCase() && name.length <= 28 ? name : '';
+    const sign = real ? { ...d.sign, text: real.toUpperCase(), sub: d.sign.text } : d.sign;
+    return { kind: k, x: [+(i / n).toFixed(2), +((i + 1) / n).toFixed(2)], name: real || d.name, sign: { ...sign, type: 'board', where: 'fascia' } };
   }) };
 }
 fs.writeFileSync(new URL('../data/shops.json', import.meta.url), JSON.stringify(out, null, 1));
-const cnt = {}; for (const l of byB.values()) for (const k of l) cnt[k] = (cnt[k] || 0) + 1;
+const cnt = {}; for (const l of byB.values()) for (const { k } of l) cnt[k] = (cnt[k] || 0) + 1;
 console.log(`data/shops.json: ${byB.size} buildings, ${placed} POIs placed, ${skipped} too far from a building`, cnt);

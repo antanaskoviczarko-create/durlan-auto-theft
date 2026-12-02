@@ -9,11 +9,12 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "OŠ „Čegar”",
     "sign": {
-     "text": "ELEKTRIČAR",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#20406a",
+     "text": "OŠ „ČEGAR”",
+     "bg": "#f3efe3",
+     "sub": "ŠKOLA",
      "type": "board",
      "where": "fascia"
     }
@@ -30,11 +31,12 @@
      0,
      1
     ],
-    "name": "Restoran",
+    "name": "Lion 3",
     "sign": {
-     "text": "RESTORAN",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "LION 3",
+     "bg": "#2f2a24",
+     "fg": "#f5d58a",
+     "sub": "RESTORAN",
      "type": "board",
      "where": "fascia"
     }
@@ -51,11 +53,12 @@
      0,
      0.33
     ],
-    "name": "Supermarket",
+    "name": "Maxi",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "MAXI",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -66,11 +69,12 @@
      0.33,
      0.67
     ],
-    "name": "Apoteka",
+    "name": "Lilly",
     "sign": {
-     "text": "APOTEKA",
+     "text": "LILLY",
      "bg": "#2e9a4a",
      "fg": "#ffffff",
+     "sub": "APOTEKA",
      "type": "board",
      "where": "fascia"
     }
@@ -81,11 +85,12 @@
      0.67,
      1
     ],
-    "name": "Električar",
+    "name": "Yike",
     "sign": {
-     "text": "ELEKTRIČAR",
+     "text": "YIKE",
      "bg": "#f2f2ee",
      "fg": "#222222",
+     "sub": "RADNJA",
      "type": "board",
      "where": "fascia"
     }
@@ -102,11 +107,12 @@
      0,
      1
     ],
-    "name": "Auto centar",
+    "name": "Pošta 18103",
     "sign": {
-     "text": "AUTO CENTAR",
+     "text": "POŠTA 18103",
      "bg": "#f2f2ee",
      "fg": "#222222",
+     "sub": "KANCELARIJA",
      "type": "board",
      "where": "fascia"
     }
@@ -123,11 +129,12 @@
      0,
      1
     ],
-    "name": "Market",
+    "name": "pijaca Durlan",
     "sign": {
-     "text": "MARKET",
+     "text": "PIJACA DURLAN",
      "bg": "#c02020",
      "fg": "#ffffff",
+     "sub": "PRODAVNICA",
      "type": "board",
      "where": "fascia"
     }
@@ -144,11 +151,12 @@
      0,
      1
     ],
-    "name": "Auto servis",
+    "name": "Autoservis Saga",
     "sign": {
-     "text": "AUTO SERVIS",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "AUTOSERVIS SAGA",
+     "bg": "#1f2a36",
+     "fg": "#ffd23f",
+     "sub": "AUTO SERVIS",
      "type": "board",
      "where": "fascia"
     }
@@ -165,11 +173,12 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "Shopping center Exclusive",
     "sign": {
-     "text": "ELEKTRIČAR",
+     "text": "SHOPPING CENTER EXCLUSIVE",
      "bg": "#f2f2ee",
      "fg": "#222222",
+     "sub": "RADNJA",
      "type": "board",
      "where": "fascia"
     }
@@ -186,11 +195,12 @@
      0,
      1
     ],
-    "name": "Auto servis",
+    "name": "Auto Čačak",
     "sign": {
-     "text": "AUTO SERVIS",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "AUTO ČAČAK",
+     "bg": "#1f2a36",
+     "fg": "#ffd23f",
+     "sub": "AUTO SERVIS",
      "type": "board",
      "where": "fascia"
     }
@@ -207,11 +217,12 @@
      0,
      0.5
     ],
-    "name": "Banka",
+    "name": "ProCredit banka",
     "sign": {
-     "text": "BANKA",
+     "text": "PROCREDIT BANKA",
      "bg": "#1f4e8c",
      "fg": "#ffffff",
+     "sub": "BANKA",
      "type": "board",
      "where": "fascia"
     }
@@ -222,11 +233,12 @@
      0.5,
      1
     ],
-    "name": "Banka",
+    "name": "Banca Intesa",
     "sign": {
-     "text": "BANKA",
+     "text": "BANCA INTESA",
      "bg": "#1f4e8c",
      "fg": "#ffffff",
+     "sub": "BANKA",
      "type": "board",
      "where": "fascia"
     }
@@ -243,11 +255,12 @@
      0,
      0.5
     ],
-    "name": "Pekara",
+    "name": "Čiča i Nele",
     "sign": {
-     "text": "PEKARA",
+     "text": "ČIČA I NELE",
      "bg": "#c8862e",
      "fg": "#ffffff",
+     "sub": "PEKARA",
      "type": "board",
      "where": "fascia"
     }
@@ -258,11 +271,12 @@
      0.5,
      1
     ],
-    "name": "Supermarket",
+    "name": "Market Market",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "MARKET MARKET",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -279,11 +293,12 @@
      0,
      1
     ],
-    "name": "Kladionica",
+    "name": "Mozzart",
     "sign": {
-     "text": "KLADIONICA",
+     "text": "MOZZART",
      "bg": "#d42020",
      "fg": "#ffffff",
+     "sub": "KLADIONICA",
      "type": "board",
      "where": "fascia"
     }
@@ -300,11 +315,12 @@
      0,
      0.5
     ],
-    "name": "Restoran",
+    "name": "Lion plus",
     "sign": {
-     "text": "RESTORAN",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "LION PLUS",
+     "bg": "#2f2a24",
+     "fg": "#f5d58a",
+     "sub": "RESTORAN",
      "type": "board",
      "where": "fascia"
     }
@@ -315,11 +331,12 @@
      0.5,
      1
     ],
-    "name": "Apoteka",
+    "name": "Benu",
     "sign": {
-     "text": "APOTEKA",
+     "text": "BENU",
      "bg": "#2e9a4a",
      "fg": "#ffffff",
+     "sub": "APOTEKA",
      "type": "board",
      "where": "fascia"
     }
@@ -339,8 +356,8 @@
     "name": "Supermarket",
     "sign": {
      "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
      "type": "board",
      "where": "fascia"
     }
@@ -355,28 +372,14 @@
     "kind": "restaurant",
     "x": [
      0,
-     0.5
-    ],
-    "name": "Restoran",
-    "sign": {
-     "text": "RESTORAN",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
-     "type": "board",
-     "where": "fascia"
-    }
-   },
-   {
-    "kind": "restaurant",
-    "x": [
-     0.5,
      1
     ],
-    "name": "Restoran",
+    "name": "Romansa",
     "sign": {
-     "text": "RESTORAN",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "ROMANSA",
+     "bg": "#2f2a24",
+     "fg": "#f5d58a",
+     "sub": "RESTORAN",
      "type": "board",
      "where": "fascia"
     }
@@ -393,11 +396,12 @@
      0,
      1
     ],
-    "name": "Benzinska pumpa",
+    "name": "ButanGas",
     "sign": {
-     "text": "BENZINSKA PUMPA",
+     "text": "BUTANGAS",
      "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#0a4f9c",
+     "sub": "BENZINSKA PUMPA",
      "type": "board",
      "where": "fascia"
     }
@@ -414,11 +418,12 @@
      0,
      1
     ],
-    "name": "Auto servis",
+    "name": "Auto moto plac Figaro",
     "sign": {
-     "text": "AUTO SERVIS",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "AUTO MOTO PLAC FIGARO",
+     "bg": "#1f2a36",
+     "fg": "#ffd23f",
+     "sub": "AUTO SERVIS",
      "type": "board",
      "where": "fascia"
     }
@@ -435,11 +440,12 @@
      0,
      1
     ],
-    "name": "Supermarket",
+    "name": "IDEA Super",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "IDEA SUPER",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -456,9 +462,9 @@
      0,
      1
     ],
-    "name": "Auto centar",
+    "name": "Kancelarija",
     "sign": {
-     "text": "AUTO CENTAR",
+     "text": "KANCELARIJA",
      "bg": "#f2f2ee",
      "fg": "#222222",
      "type": "board",
@@ -477,11 +483,12 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "Vrtić „Vilin Grad”",
     "sign": {
-     "text": "ELEKTRIČAR",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#20406a",
+     "text": "VRTIĆ „VILIN GRAD”",
+     "bg": "#f3efe3",
+     "sub": "ŠKOLA",
      "type": "board",
      "where": "fascia"
     }
@@ -498,11 +505,12 @@
      0,
      1
     ],
-    "name": "Kladionica",
+    "name": "Maks bet",
     "sign": {
-     "text": "KLADIONICA",
+     "text": "MAKS BET",
      "bg": "#d42020",
      "fg": "#ffffff",
+     "sub": "KLADIONICA",
      "type": "board",
      "where": "fascia"
     }
@@ -519,11 +527,12 @@
      0,
      1
     ],
-    "name": "Supermarket",
+    "name": "Stigma",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "STIGMA",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -540,11 +549,12 @@
      0,
      1
     ],
-    "name": "Kafić",
+    "name": "Caffe „Alex”",
     "sign": {
-     "text": "KAFIĆ",
+     "text": "CAFFE „ALEX”",
      "bg": "#3a2a20",
      "fg": "#ffffff",
+     "sub": "KAFIĆ",
      "type": "board",
      "where": "fascia"
     }
@@ -561,11 +571,12 @@
      0,
      1
     ],
-    "name": "Supermarket",
+    "name": "AS trgovina",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "AS TRGOVINA",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -582,11 +593,12 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "Vrtić „Kolibri”",
     "sign": {
-     "text": "ELEKTRIČAR",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#20406a",
+     "text": "VRTIĆ „KOLIBRI”",
+     "bg": "#f3efe3",
+     "sub": "ŠKOLA",
      "type": "board",
      "where": "fascia"
     }
@@ -603,11 +615,12 @@
      0,
      1
     ],
-    "name": "Auto centar",
+    "name": "Pošta 18103",
     "sign": {
-     "text": "AUTO CENTAR",
+     "text": "POŠTA 18103",
      "bg": "#f2f2ee",
      "fg": "#222222",
+     "sub": "KANCELARIJA",
      "type": "board",
      "where": "fascia"
     }
@@ -624,9 +637,9 @@
      0,
      0.33
     ],
-    "name": "Električar",
+    "name": "Radnja",
     "sign": {
-     "text": "ELEKTRIČAR",
+     "text": "RADNJA",
      "bg": "#f2f2ee",
      "fg": "#222222",
      "type": "board",
@@ -639,11 +652,12 @@
      0.33,
      0.67
     ],
-    "name": "Kafić",
+    "name": "Viva cafe",
     "sign": {
-     "text": "KAFIĆ",
+     "text": "VIVA CAFE",
      "bg": "#3a2a20",
      "fg": "#ffffff",
+     "sub": "KAFIĆ",
      "type": "board",
      "where": "fascia"
     }
@@ -654,11 +668,12 @@
      0.67,
      1
     ],
-    "name": "Market",
+    "name": "Viva",
     "sign": {
-     "text": "MARKET",
+     "text": "VIVA",
      "bg": "#c02020",
      "fg": "#ffffff",
+     "sub": "PRODAVNICA",
      "type": "board",
      "where": "fascia"
     }
@@ -675,11 +690,12 @@
      0,
      1
     ],
-    "name": "Market",
+    "name": "OMV",
     "sign": {
-     "text": "MARKET",
+     "text": "OMV",
      "bg": "#c02020",
      "fg": "#ffffff",
+     "sub": "PRODAVNICA",
      "type": "board",
      "where": "fascia"
     }
@@ -696,11 +712,12 @@
      0,
      1
     ],
-    "name": "Banka",
+    "name": "Poštanska štedionica",
     "sign": {
-     "text": "BANKA",
+     "text": "POŠTANSKA ŠTEDIONICA",
      "bg": "#1f4e8c",
      "fg": "#ffffff",
+     "sub": "BANKA",
      "type": "board",
      "where": "fascia"
     }
@@ -717,11 +734,12 @@
      0,
      0.5
     ],
-    "name": "Auto centar",
+    "name": "Uniqa",
     "sign": {
-     "text": "AUTO CENTAR",
+     "text": "UNIQA",
      "bg": "#f2f2ee",
      "fg": "#222222",
+     "sub": "KANCELARIJA",
      "type": "board",
      "where": "fascia"
     }
@@ -732,11 +750,12 @@
      0.5,
      1
     ],
-    "name": "Apoteka",
+    "name": "Benu",
     "sign": {
-     "text": "APOTEKA",
+     "text": "BENU",
      "bg": "#2e9a4a",
      "fg": "#ffffff",
+     "sub": "APOTEKA",
      "type": "board",
      "where": "fascia"
     }
@@ -753,9 +772,9 @@
      0,
      0.5
     ],
-    "name": "Market",
+    "name": "Prodavnica",
     "sign": {
-     "text": "MARKET",
+     "text": "PRODAVNICA",
      "bg": "#c02020",
      "fg": "#ffffff",
      "type": "board",
@@ -768,11 +787,12 @@
      0.5,
      1
     ],
-    "name": "Pekara",
+    "name": "Slatka kuća",
     "sign": {
-     "text": "PEKARA",
+     "text": "SLATKA KUĆA",
      "bg": "#c8862e",
      "fg": "#ffffff",
+     "sub": "PEKARA",
      "type": "board",
      "where": "fascia"
     }
@@ -789,11 +809,12 @@
      0,
      1
     ],
-    "name": "Auto servis",
+    "name": "Ehrle",
     "sign": {
-     "text": "AUTO SERVIS",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "EHRLE",
+     "bg": "#1f2a36",
+     "fg": "#ffd23f",
+     "sub": "AUTO SERVIS",
      "type": "board",
      "where": "fascia"
     }
@@ -810,11 +831,12 @@
      0,
      1
     ],
-    "name": "Kafić",
+    "name": "Krem kafe",
     "sign": {
-     "text": "KAFIĆ",
+     "text": "KREM KAFE",
      "bg": "#3a2a20",
      "fg": "#ffffff",
+     "sub": "KAFIĆ",
      "type": "board",
      "where": "fascia"
     }
@@ -831,11 +853,12 @@
      0,
      1
     ],
-    "name": "Supermarket",
+    "name": "Lidl",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "LIDL",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -852,11 +875,12 @@
      0,
      1
     ],
-    "name": "Benzinska pumpa",
+    "name": "NIS Petrol",
     "sign": {
-     "text": "BENZINSKA PUMPA",
+     "text": "NIS PETROL",
      "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#0a4f9c",
+     "sub": "BENZINSKA PUMPA",
      "type": "board",
      "where": "fascia"
     }
@@ -873,11 +897,12 @@
      0,
      0.5
     ],
-    "name": "Benzinska pumpa",
+    "name": "Gazprom",
     "sign": {
-     "text": "BENZINSKA PUMPA",
+     "text": "GAZPROM",
      "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#0a4f9c",
+     "sub": "BENZINSKA PUMPA",
      "type": "board",
      "where": "fascia"
     }
@@ -888,11 +913,12 @@
      0.5,
      1
     ],
-    "name": "Market",
+    "name": "DriveCafe",
     "sign": {
-     "text": "MARKET",
+     "text": "DRIVECAFE",
      "bg": "#c02020",
      "fg": "#ffffff",
+     "sub": "PRODAVNICA",
      "type": "board",
      "where": "fascia"
     }
@@ -909,11 +935,12 @@
      0,
      0.5
     ],
-    "name": "Market",
+    "name": "Čičo Ričo",
     "sign": {
-     "text": "MARKET",
+     "text": "ČIČO RIČO",
      "bg": "#c02020",
      "fg": "#ffffff",
+     "sub": "PRODAVNICA",
      "type": "board",
      "where": "fascia"
     }
@@ -924,11 +951,12 @@
      0.5,
      1
     ],
-    "name": "Pekara",
+    "name": "Čiča i Nele",
     "sign": {
-     "text": "PEKARA",
+     "text": "ČIČA I NELE",
      "bg": "#c8862e",
      "fg": "#ffffff",
+     "sub": "PEKARA",
      "type": "board",
      "where": "fascia"
     }
@@ -945,11 +973,12 @@
      0,
      1
     ],
-    "name": "Supermarket",
+    "name": "Čutura",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "ČUTURA",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -966,11 +995,12 @@
      0,
      1
     ],
-    "name": "Auto servis",
+    "name": "Mercedes Stojanovic",
     "sign": {
-     "text": "AUTO SERVIS",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "MERCEDES STOJANOVIC",
+     "bg": "#1f2a36",
+     "fg": "#ffd23f",
+     "sub": "AUTO SERVIS",
      "type": "board",
      "where": "fascia"
     }
@@ -987,11 +1017,12 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "4 kids",
     "sign": {
-     "text": "ELEKTRIČAR",
+     "text": "4 KIDS",
      "bg": "#f2f2ee",
      "fg": "#222222",
+     "sub": "RADNJA",
      "type": "board",
      "where": "fascia"
     }
@@ -1008,11 +1039,12 @@
      0,
      1
     ],
-    "name": "Market",
+    "name": "Zlatan Trag DTL",
     "sign": {
-     "text": "MARKET",
+     "text": "ZLATAN TRAG DTL",
      "bg": "#c02020",
      "fg": "#ffffff",
+     "sub": "PRODAVNICA",
      "type": "board",
      "where": "fascia"
     }
@@ -1029,11 +1061,12 @@
      0,
      1
     ],
-    "name": "Picerija",
+    "name": "Tron",
     "sign": {
-     "text": "PICERIJA",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "TRON",
+     "bg": "#1f7a34",
+     "fg": "#ffffff",
+     "sub": "PICERIJA",
      "type": "board",
      "where": "fascia"
     }
@@ -1050,11 +1083,12 @@
      0,
      1
     ],
-    "name": "Apoteka",
+    "name": "Benu",
     "sign": {
-     "text": "APOTEKA",
+     "text": "BENU",
      "bg": "#2e9a4a",
      "fg": "#ffffff",
+     "sub": "APOTEKA",
      "type": "board",
      "where": "fascia"
     }
@@ -1071,11 +1105,12 @@
      0,
      1
     ],
-    "name": "Supermarket",
+    "name": "Kolorado",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "KOLORADO",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -1092,11 +1127,12 @@
      0,
      1
     ],
-    "name": "Brza hrana",
+    "name": "Domaćin",
     "sign": {
-     "text": "BRZA HRANA",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "DOMAĆIN",
+     "bg": "#d8281e",
+     "fg": "#ffffff",
+     "sub": "BRZA HRANA",
      "type": "board",
      "where": "fascia"
     }
@@ -1113,11 +1149,12 @@
      0,
      0.5
     ],
-    "name": "Pekara",
+    "name": "Pekarica",
     "sign": {
-     "text": "PEKARA",
+     "text": "PEKARICA",
      "bg": "#c8862e",
      "fg": "#ffffff",
+     "sub": "PEKARA",
      "type": "board",
      "where": "fascia"
     }
@@ -1149,11 +1186,12 @@
      0,
      1
     ],
-    "name": "Auto servis",
+    "name": "Sićevac",
     "sign": {
-     "text": "AUTO SERVIS",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "SIĆEVAC",
+     "bg": "#1f2a36",
+     "fg": "#ffd23f",
+     "sub": "AUTO SERVIS",
      "type": "board",
      "where": "fascia"
     }
@@ -1170,11 +1208,12 @@
      0,
      1
     ],
-    "name": "Brza hrana",
+    "name": "Bruka",
     "sign": {
-     "text": "BRZA HRANA",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "BRUKA",
+     "bg": "#d8281e",
+     "fg": "#ffffff",
+     "sub": "BRZA HRANA",
      "type": "board",
      "where": "fascia"
     }
@@ -1191,11 +1230,12 @@
      0,
      1
     ],
-    "name": "Kladionica",
+    "name": "Mozzart",
     "sign": {
-     "text": "KLADIONICA",
+     "text": "MOZZART",
      "bg": "#d42020",
      "fg": "#ffffff",
+     "sub": "KLADIONICA",
      "type": "board",
      "where": "fascia"
     }
@@ -1212,11 +1252,12 @@
      0,
      1
     ],
-    "name": "Apoteka",
+    "name": "Benu",
     "sign": {
-     "text": "APOTEKA",
+     "text": "BENU",
      "bg": "#2e9a4a",
      "fg": "#ffffff",
+     "sub": "APOTEKA",
      "type": "board",
      "where": "fascia"
     }
@@ -1233,11 +1274,12 @@
      0,
      1
     ],
-    "name": "Auto servis",
+    "name": "Samouslužna autoperionica",
     "sign": {
-     "text": "AUTO SERVIS",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "SAMOUSLUŽNA AUTOPERIONICA",
+     "bg": "#1f2a36",
+     "fg": "#ffd23f",
+     "sub": "AUTO SERVIS",
      "type": "board",
      "where": "fascia"
     }
@@ -1254,11 +1296,12 @@
      0,
      1
     ],
-    "name": "Supermarket",
+    "name": "Lidl",
     "sign": {
-     "text": "SUPERMARKET",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "text": "LIDL",
+     "bg": "#e8f0f8",
+     "fg": "#0d3b7a",
+     "sub": "SUPERMARKET",
      "type": "board",
      "where": "fascia"
     }
@@ -1275,11 +1318,12 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "Osnovna škola „Njegoš”",
     "sign": {
-     "text": "ELEKTRIČAR",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#20406a",
+     "text": "OSNOVNA ŠKOLA „NJEGOŠ”",
+     "bg": "#f3efe3",
+     "sub": "ŠKOLA",
      "type": "board",
      "where": "fascia"
     }
@@ -1296,11 +1340,12 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "Bridge Shop",
     "sign": {
-     "text": "ELEKTRIČAR",
-     "bg": "#f2f2ee",
      "fg": "#222222",
+     "text": "BRIDGE SHOP",
+     "bg": "#f2f2ee",
+     "sub": "KIOSK",
      "type": "board",
      "where": "fascia"
     }
@@ -1317,11 +1362,11 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "Kiosk",
     "sign": {
-     "text": "ELEKTRIČAR",
-     "bg": "#f2f2ee",
      "fg": "#222222",
+     "text": "KIOSK",
+     "bg": "#f2f2ee",
      "type": "board",
      "where": "fascia"
     }
@@ -1338,11 +1383,11 @@
      0,
      1
     ],
-    "name": "Električar",
+    "name": "Škola",
     "sign": {
-     "text": "ELEKTRIČAR",
-     "bg": "#f2f2ee",
-     "fg": "#222222",
+     "fg": "#20406a",
+     "text": "ŠKOLA",
+     "bg": "#f3efe3",
      "type": "board",
      "where": "fascia"
     }

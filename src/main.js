@@ -17,6 +17,8 @@ import { Police } from './police.js';
 import { CHARACTERS, charById, buildFigure, loadPeople } from './characters.js';
 import { Missions } from './missions.js';
 import { createMap3D } from './map3d.js';
+import { skyEnvironment, skyDome, contactShadows } from './look.js';
+import { createPoiMarkers } from './poimarkers.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -59,7 +61,7 @@ async function main() {
   const renderer = new THREE.WebGLRenderer({ antialias: !LOW });
   renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 2) * 0.5 : LOW ? 0.5 : Math.min(devicePixelRatio, 1));
   renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = !LOW; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.enabled = !LOW; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   document.body.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -91,7 +93,10 @@ async function main() {
   // lighting / sky
   const hemi = new THREE.HemisphereLight('#bcd8ff', '#5a6b3a', 0.6); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff2dc', 2.2); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 400 });
+  sun.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 1, far: 400 }); sun.shadow.radius = 3;
+  const ENV = skyEnvironment(renderer, scene), DOME = skyDome(FAR.scene);
+  { const cs = contactShadows(data, H, ([x, z]) => x >= W.bounds.minX && x <= W.bounds.maxX && z >= W.bounds.minZ && z <= W.bounds.maxZ); scene.add(cs); }
+  const POI = await createPoiMarkers({ scene, base: import.meta.env.BASE_URL, H: HR, data });
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
   scene.fog = new THREE.Fog('#a8c8e8', 150, 560);
@@ -294,7 +299,7 @@ async function main() {
     sun.position.copy(playerPos).addScaledVector(lightDir, 300); sun.target.position.copy(playerPos);
     sun.intensity = elev > -0.05 ? 2.4 * day : 0.25;
     sun.color.set(elev > -0.05 ? '#fff2dc' : '#9fb4ff').lerp(new THREE.Color('#ff9a5a'), dusk * 0.6);
-    hemi.intensity = 0.12 + 0.55 * day;
+    hemi.intensity = 0.06 + 0.3 * day; // the sky environment (look.js) carries most of the fill light now
     hemi.color.set('#bcd8ff').lerp(new THREE.Color('#3a4a80'), 1 - day);
     sunDisc.position.copy(camera.position).addScaledVector(sunDir, 5000); sunDisc.visible = elev > -0.1;
     moonDisc.position.copy(camera.position).addScaledVector(sunDir, -5000); moonDisc.visible = elev < 0.1;
@@ -304,6 +309,7 @@ async function main() {
     for (const m of W.lampMats) m.emissiveIntensity = nightK * 4;
     if (W.lampPoolMat) W.lampPoolMat.opacity = nightK * 0.55;
     renderer.toneMappingExposure = 0.9 + 0.4 * nightK;
+    ENV.set(day); DOME.set(sky, sunDir, sun.color, day, camera.position);
     return nightK;
   }
 
@@ -371,7 +377,11 @@ async function main() {
     e.innerHTML = `<div class="jt">${missions.title(j)}</div><div class="jm">${timer}${dist}${rival}<span class="jpay">${j.reward} din</span></div>`;
   };
   onLangChange(() => { drawMoney(); drawJob(); });
-  missions.on('start', j => { toast(`<b>${missions.title(j)}</b><small>${j.type === 'delivery' ? t('job.from', { who: missions.who(j) }) + ' · ' : ''}⏱ ${fmtTime(j.time)}</small>`, 'job'); });
+  missions.on('start', j => { if (j.type === 'chase') return; toast(`<b>${missions.title(j)}</b><small>${j.type === 'delivery' ? t('job.from', { who: missions.who(j) }) + ' · ' : ''}⏱ ${fmtTime(j.time)}</small>`, 'job'); });
+  // getaway: the police are on you as soon as the passenger is in; lose them, then the hideout timer starts
+  missions.on('start', j => { if (j.type !== 'chase') return; police.setStars(j.stars); toast(`<b>🚔 ${t('chase.go.' + j.chase, { who: j.who })}</b><small>${t('chase.lose', { n: j.stars })}</small>`, 'bad', 4.5); });
+  missions.on('stage', (j, st) => { if (j.type === 'chase' && st === 'hide') toast(`<b>${t('chase.lost')}</b><small>⏱ ${fmtTime(j.time)} · ${j.to.addr}</small>`, 'ok', 4); });
+  missions.on('success', j => { if (j.type === 'chase') { police.clear(); setTimeout(() => toast(t('chase.done', { who: j.who }), 'info', 3), 2600); } });
   missions.on('start', j => { if (j.type === 'steal') police.setStars(3); if (j.type === 'steal') setTimeout(() => toast(`<b>🚨 ${t('job.stealGo')}</b>`, 'bad', 3.5), 2600); });
   missions.on('success', j => { if (j.type === 'steal') { police.clear(); ditchStolen(); setTimeout(() => toast(t('job.stealDone'), 'info', 3), 2600); } });
   // the stolen car stays in the garage: you get out on foot and have to find yourself another car
@@ -487,6 +497,7 @@ async function main() {
     if (j.vampire) return t('offer.vampire', { ...v, who: missions.who(j) });
     if (j.type === 'taxi') return t('offer.taxi', { ...v, who: missions.who(j) });
     if (j.type === 'steal') return t('offer.steal', { ...v, car: missions.carNames[j.car] || '' });
+    if (j.type === 'chase') return t('offer.chase.' + j.chase, { ...v, who: j.who, at: j.from.addr || '', n: j.stars, to: j.to.addr });
     if (j.type === 'heist') return t('offer.heist', { ...v, who: lang === 'sr' ? j.boss : j.boss.replace('Kum', 'Godfather').replace('Gazda', 'Boss').replace('Ujka', 'Uncle') });
     if (j.type === 'race') return t(missions.racesLeft(gh) <= 0 ? 'offer.raceDone' : money < j.stake ? 'offer.raceBroke' : 'offer.race', { ...v, who: j.rival, stake: j.stake, money, left: missions.racesLeft(gh) });
     return '';
@@ -597,7 +608,7 @@ async function main() {
   const sfx = createSfx(); let sfxV = 0; const _fw = new THREE.Vector3();
   GAME = { STREAM, RAPIER, DECKS, H, HR, FAR, farCam, people, car, traffic, police, walker, get inCar() { return inCar; }, keys, setHour: h => { gh = Math.floor(gh / 24) * 24 + h; hour = h; }, setGH: v => { gh = v; hour = gh % 24; }, W, graph, world, renderer, scene, camera, missions };
   if (import.meta.env.DEV || /[?&]debug/.test(location.search)) window.__game = GAME; // console hooks for testing only
-  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d;
+  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI;
   Object.defineProperty(GAME, 'money', { get: () => money, set: v => { money = v; drawMoney(); } });
   GAME.finish = finish; GAME.jobArrow = jobArrow; GAME.spare = spare; GAME.impacts = impacts; GAME.MODELS = MODELS; Object.defineProperty(GAME, 'racer', { get: () => racer });
 
@@ -731,6 +742,7 @@ async function main() {
     { const want = map3d.active ? 1 : 0, k = MAP_STYLE.k.value; if (k !== want) MAP_STYLE.k.value = Math.abs(want - k) < 0.01 ? want : k + (want - k) * Math.min(1, dt * 3); }
     if (map3d.active && map3d.box) { const b = map3d.box; MAP_STYLE.box.value.set(b[0] - 70, b[1] - 70, b[2] + 70, b[3] + 70); }
     // arrow pointing at the job's destination
+    POI.update(camera, map3d.active);
     const aj = playing && !map3d.active && missions.target();
     jobArrow.visible = !!aj;
     if (aj) {
