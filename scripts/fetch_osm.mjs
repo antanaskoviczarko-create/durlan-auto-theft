@@ -42,14 +42,18 @@ out center tags;`;
 const DROP = /^(phone|email|fax|contact:(phone|email|fax|mobile))$/;
 
 for (const [name, q] of Object.entries(QUERIES)) {
+  // already downloaded files are kept (the map stays stable); REFETCH=1 downloads everything again
+  if (!process.env.REFETCH && fs.existsSync(new URL(`../data/${name}.json`, import.meta.url))) { console.log(`data/${name}.json: kept`); continue; }
   let res;
-  for (let attempt = 1; ; attempt++) { // the public Overpass server is often busy: retry a few times
+  for (let attempt = 1; ; attempt++) { // the public Overpass servers are often busy: rotate servers and retry
     const ENDPOINT = ENDPOINTS[(attempt - 1) % ENDPOINTS.length];
-    res = await fetch(ENDPOINT, { method: 'POST', headers: { 'User-Agent': 'durlan-auto-theft (fork of github.com/comanjoni/svrljig-auto-theft)' }, body: new URLSearchParams({ data: q }) });
-    if (res.ok) break;
-    if (attempt === 6) throw new Error(`${name}: Overpass ${res.status}`);
-    console.log(`${name}: Overpass ${res.status}, retrying in ${20 * attempt} s`);
-    await new Promise(r => setTimeout(r, 20000 * attempt));
+    try {
+      res = await fetch(ENDPOINT, { method: 'POST', signal: AbortSignal.timeout(180000), headers: { 'User-Agent': 'durlan-auto-theft (fork of github.com/comanjoni/svrljig-auto-theft)' }, body: new URLSearchParams({ data: q }) });
+      if (res.ok) break;
+      console.log(`${name}: ${ENDPOINT} ${res.status}`);
+    } catch (e) { console.log(`${name}: ${ENDPOINT} ${e.cause?.code || e.name}`); }
+    if (attempt === 9) throw new Error(`${name}: Overpass failed`);
+    await new Promise(r => setTimeout(r, 15000 * attempt));
   }
   const json = JSON.parse(latin(await res.text()));
   for (const e of json.elements) if (e.tags) for (const k of Object.keys(e.tags)) if (DROP.test(k)) delete e.tags[k];
