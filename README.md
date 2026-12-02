@@ -7,6 +7,8 @@ What changed from the original:
 - `scripts/bake.mjs`: Nišava drawn ~38 m wide; the hand-modelled church goes on the largest church footprint in the area
 - `data/custom.json`: only the Nišava channel and embankments; Svrljig shops, house edits and hand-made places removed
 - titles, story screen, credits and radio renamed for Durlan
+
+src/map3d.js + scripts/map_labels.mjs: 3D map of Durlan (B in game, 🧭 button, "3D mapa Durlana" in the menu, or ?map): drone camera over the whole town, street names, places from OSM by category, house-address search, compass, fly-to and teleport. Labels come from public/map3d.json, rebuilt by the bake workflow.
 - `.github/workflows/bake.yml`: downloads and bakes all map data in GitHub Actions (run it from the Actions tab, or push a commit with `[bake]` in the message)
 
 The original README follows.
