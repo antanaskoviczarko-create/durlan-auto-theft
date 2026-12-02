@@ -1,0 +1,258 @@
+{
+ "electronics": {
+  "name": "Elektronika",
+  "sign": {
+   "text": "ELEKTRONIKA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "hair": {
+  "name": "Frizerski salon",
+  "sign": {
+   "text": "FRIZERSKI SALON",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "agro": {
+  "name": "Poljoapoteka",
+  "sign": {
+   "text": "POLJOAPOTEKA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "fuel": {
+  "name": "Benzinska pumpa",
+  "sign": {
+   "text": "BENZINSKA PUMPA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "office": {
+  "name": "Auto centar",
+  "sign": {
+   "text": "AUTO CENTAR",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "carservice": {
+  "name": "Auto servis",
+  "sign": {
+   "text": "AUTO SERVIS",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "other": {
+  "name": "Električar",
+  "sign": {
+   "text": "ELEKTRIČAR",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "pizza": {
+  "name": "Picerija",
+  "sign": {
+   "text": "PICERIJA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "gym": {
+  "name": "Teretana",
+  "sign": {
+   "text": "TERETANA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "pharmacy": {
+  "name": "Apoteka",
+  "sign": {
+   "text": "APOTEKA",
+   "bg": "#2e9a4a",
+   "fg": "#ffffff"
+  }
+ },
+ "betting": {
+  "name": "Kladionica",
+  "sign": {
+   "text": "KLADIONICA",
+   "bg": "#d42020",
+   "fg": "#ffffff"
+  }
+ },
+ "insurance": {
+  "name": "Osiguranje",
+  "sign": {
+   "text": "OSIGURANJE",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "tyres": {
+  "name": "Vulkanizer",
+  "sign": {
+   "text": "VULKANIZER",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "clothes": {
+  "name": "Butik",
+  "sign": {
+   "text": "BUTIK",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "bank": {
+  "name": "Banka",
+  "sign": {
+   "text": "BANKA",
+   "bg": "#1f4e8c",
+   "fg": "#ffffff"
+  }
+ },
+ "hardware": {
+  "name": "Gvožđara",
+  "sign": {
+   "text": "GVOŽĐARA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "flowers": {
+  "name": "Cvećara",
+  "sign": {
+   "text": "CVEĆARA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "funeral": {
+  "name": "Pogrebno preduzeće",
+  "sign": {
+   "text": "POGREBNO PREDUZEĆE",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "supermarket": {
+  "name": "Supermarket",
+  "sign": {
+   "text": "SUPERMARKET",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "market": {
+  "name": "Market",
+  "sign": {
+   "text": "MARKET",
+   "bg": "#c02020",
+   "fg": "#ffffff"
+  }
+ },
+ "bakery": {
+  "name": "Pekara",
+  "sign": {
+   "text": "PEKARA",
+   "bg": "#c8862e",
+   "fg": "#ffffff"
+  }
+ },
+ "shoes": {
+  "name": "Obuća",
+  "sign": {
+   "text": "OBUĆA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "fastfood": {
+  "name": "Brza hrana",
+  "sign": {
+   "text": "BRZA HRANA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "furniture": {
+  "name": "Nameštaj",
+  "sign": {
+   "text": "NAMEŠTAJ",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "bar": {
+  "name": "Bar",
+  "sign": {
+   "text": "BAR",
+   "bg": "#202020",
+   "fg": "#ffffff"
+  }
+ },
+ "kafana": {
+  "name": "Kafana",
+  "sign": {
+   "text": "KAFANA",
+   "bg": "#6a3a1e",
+   "fg": "#ffffff"
+  }
+ },
+ "restaurant": {
+  "name": "Restoran",
+  "sign": {
+   "text": "RESTORAN",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "health": {
+  "name": "Ordinacija",
+  "sign": {
+   "text": "ORDINACIJA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "butcher": {
+  "name": "Mesara",
+  "sign": {
+   "text": "MESARA",
+   "bg": "#a82a2a",
+   "fg": "#ffffff"
+  }
+ },
+ "dentist": {
+  "name": "Stomatolog",
+  "sign": {
+   "text": "STOMATOLOG",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "police": {
+  "name": "Policija",
+  "sign": {
+   "text": "POLICIJA",
+   "bg": "#f2f2ee",
+   "fg": "#222222"
+  }
+ },
+ "cafe": {
+  "name": "Kafić",
+  "sign": {
+   "text": "KAFIĆ",
+   "bg": "#3a2a20",
+   "fg": "#ffffff"
+  }
+ }
+}

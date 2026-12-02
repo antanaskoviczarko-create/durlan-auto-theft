@@ -29,6 +29,16 @@ out geom;`,
 way["leisure"~"^(swimming_pool|pitch|sports_centre|stadium)$"](${TOWN});
 out geom;`,
 };
+// Durlan fork: shops, cafes, pharmacies... for scripts/osm_shops.mjs
+QUERIES.poi = `[out:json][timeout:120];
+(
+  nwr["shop"](${TOWN});
+  nwr["amenity"~"^(cafe|bar|pub|restaurant|fast_food|pharmacy|bank|dentist|clinic|doctors|hospital|school|kindergarten|fuel|police|post_office|car_repair|car_wash|gambling|nightclub)$"](${TOWN});
+  nwr["craft"](${TOWN});
+  nwr["office"](${TOWN});
+  nwr["leisure"="fitness_centre"](${TOWN});
+);
+out center tags;`;
 const DROP = /^(phone|email|fax|contact:(phone|email|fax|mobile))$/;
 
 for (const [name, q] of Object.entries(QUERIES)) {

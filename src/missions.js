@@ -33,7 +33,7 @@ const PLACES = {
   bus: { name: { en: 'Bus station', sr: 'Autobuska stanica' }, cargo: [['Parcels', 'pakete']] },
   market: { name: { en: 'Green market', sr: 'Pijaca' }, cargo: [] },
   bank: { name: { en: 'Bank', sr: 'Banka' }, cargo: [] },
-  cetkara: { name: { en: 'Četkara', sr: 'Četkara' }, cargo: [['Wooden handles', 'drvene drške'], ['Bristles', 'čekinje'], ['Lunch for the workers', 'ručak za radnike'], ['Varnish', 'lak za drvo'], ['A crate of brushes', 'gajbu četaka']] },
+  cetkara: { name: { en: 'Čalije', sr: 'Čalije' }, cargo: [['Spare parts', 'rezervne delove'], ['Tyres', 'gume'], ['Lunch for the mechanics', 'ručak za majstore'], ['Engine oil', 'motorno ulje']] },
 };
 const KIND2CAT = { market: 'shop', supermarket: 'shop', kiosk: 'shop', kafana: 'kafana', restaurant: 'kafana', bar: 'cafe', cafe: 'cafe', pizza: 'cafe', fastfood: 'cafe',
   pharmacy: 'pharmacy', health: 'health', dentist: 'dentist', bakery: 'bakery', butcher: 'butcher', agro: 'agro', hardware: 'hardware', flowers: 'flowers',
@@ -49,11 +49,11 @@ const SENDERS = ['Komšija Mile', 'Teta Vesna', 'Čika Bora', 'Strina Ljilja', '
 const SENDERS_EN = { 'Komšija Mile': 'Neighbour Mile', 'Teta Vesna': 'Auntie Vesna', 'Čika Bora': 'Uncle Bora', 'Strina Ljilja': 'Auntie Ljilja', 'Kum Raca': 'Godfather Raca', 'Teča Steva': 'Uncle Steva', 'Baba Ljubinka': 'Granny Ljubinka', 'Ujka Mita': 'Uncle Mita', 'Gazda Sava': 'Boss Sava', 'Komšinica Goca': 'Neighbour Goca', 'Čika Neša': 'Uncle Neša', 'Deda Ilija': 'Grandpa Ilija' };
 
 // street race spots ([x, z] in metres, null = automatic: west and east ends of the main road)
-export const RACE = { start: [1553, 852], finish: [-1109, -998], stake: 70, startName: 'Četkara' }; // Četkara (exit to Crnoljevica) → Kozara
+export const RACE = { start: [800, -478], finish: [-1120, -412], stake: 70, startName: 'Čalije' }; // Durlan: Somborski bulevar, Čalije (east end) → Pantelej (west end)
 export const RACES_PER_DAY = 3;
-// Svrljiško groblje (OSM way 182092731), [x, z] in metres. On some nights vampires wait at its gates for a ride:
+// Svrljig: Svrljiško groblje. Durlan fork: a spot at the edge of the map, [x, z] in metres. On some nights vampires wait at its gates for a ride:
 // they pay well and give little time; be late and they take it out of you (main.js: money and blood)
-export const CEMETERY = [513, -748];
+export const CEMETERY = [980, -560]; // Durlan has no cemetery in the map area: vampires wait at the north-east edge, past Somborski bulevar
 // invented locals with a trade or a habit: they send deliveries and need rides near the centre
 const LOCALS = ['Žare Bravar', 'Joca Električar', 'Steva Pekar', 'Mića Šofer', 'Bata Ribar', 'Lela Krojačica', 'Rade Stolar',
   'Zlata Frizerka', 'Gaga sa pijace', 'Deda Rajko Pčelar', 'Vlada Vulkanizer', 'Seka Poštarka', 'Đole Golubar', 'Tasa Mesar',
