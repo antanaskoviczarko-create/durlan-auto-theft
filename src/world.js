@@ -140,8 +140,10 @@ export async function buildWorld(data, scene, RAPIER, world, T, base) {
   // ground overlays (water, roads, lines, sidewalks) take the terrain's long haze, or they would show as sky-coloured
   // ribbons across the visible hills
   const mk = (f, extra = {}) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f, side: THREE.DoubleSide, ...extra }); m.onBeforeCompile = sh => terrainFog(sh); return m; };
-  for (const [buf, mat] of [[waterBuf, mk(-2, { roughness: 0.15, metalness: 0.3 })], [roadBuf, mk(-3)], [lineBuf, mk(-4)]]) {
-    const m = new THREE.Mesh(buf.geometry(), mat); m.receiveShadow = true; scene.add(m);
+  for (const [buf, mat] of [[waterBuf, mk(-2, { roughness: 0.5, metalness: 0 })], [roadBuf, mk(-3)], [lineBuf, mk(-4)]]) {
+    const g = buf.geometry();
+    if (buf === waterBuf) { const n = g.getAttribute('normal'); for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, Math.sign(n.getY(i - i % 3)) || 1, 0); n.needsUpdate = true; } // flat water: the quads wind both ways, so keep each face's side (DoubleSide flips back faces), no stripes
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m);
   }
   swBuf.addTo(scene, mk(-3), false, true); // per 300 m tile, so far tiles are culled
 

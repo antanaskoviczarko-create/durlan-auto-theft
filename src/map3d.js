@@ -340,5 +340,5 @@ export function createMap3D({ THREE, scene, camera, renderer, H, base, getPlayer
     drawLabels();
   }
 
-  return { get active() { return active; }, open, close, toggle: o => active ? close() : open(o), update, get far() { return Math.max(2500, rig.d * 3.5); } };
+  return { get box() { return data?.box; }, get active() { return active; }, open, close, toggle: o => active ? close() : open(o), update, get far() { return Math.max(2500, rig.d * 3.5); } };
 }

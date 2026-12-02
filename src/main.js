@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { buildWorld } from './world.js';
-import { loadTerrain, buildFarTerrain } from './terrain.js';
+import { loadTerrain, buildFarTerrain, MAP_STYLE } from './terrain.js';
 import { PlayerCar, dressModel } from './car.js';
 import { buildRoadGraph, Traffic } from './traffic.js';
 import { Minimap } from './minimap.js';
@@ -728,6 +728,8 @@ async function main() {
     camera.position.copy(camPos); camera.lookAt(camLook);
     camera.updateMatrixWorld();
     if (map3d.active) map3d.update(dt);
+    { const want = map3d.active ? 1 : 0, k = MAP_STYLE.k.value; if (k !== want) MAP_STYLE.k.value = Math.abs(want - k) < 0.01 ? want : k + (want - k) * Math.min(1, dt * 3); }
+    if (map3d.active && map3d.box) { const b = map3d.box; MAP_STYLE.box.value.set(b[0] - 70, b[1] - 70, b[2] + 70, b[3] + 70); }
     // arrow pointing at the job's destination
     const aj = playing && !map3d.active && missions.target();
     jobArrow.visible = !!aj;
