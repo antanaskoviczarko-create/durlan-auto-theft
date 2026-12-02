@@ -250,6 +250,39 @@ export class Missions {
       const L = this.route(sp.node, to.node); if (L == null) return;
       jobs.push({ id: jobs.length, type: 'heist', from: sp, to, dist: L, time: Math.round(30 + L / 10), reward: Math.round((300 + L * 0.15) / 3 / 10) * 10, any: true, boss: pick(['Kum Raca', 'Gazda Sava', 'Ujka Mita']) });
     });
+    // Durlan fork: getaways ("bekstvo"). Someone jumps into your car at a real place in Durlan (the green market, a
+    // betting shop, a petrol station, a café at night); the police are on you at once. Lose them (any car, switching
+    // cars counts), then drop your passenger at a hideout on the far side of Durlan before the timer runs out.
+    {
+      const unitAt = (kinds) => this.data.buildings.filter(b => b.sp?.units?.some(u => kinds.includes(u.kind)));
+      const byName = re => this.data.buildings.filter(b => re.test(b.n || '') || b.sp?.units?.some(u => re.test(u.name || '') || re.test(u.sign?.text || '')));
+      const CH = [
+        { key: 'market', at: byName(/pijac/i), stars: 2, who: ['Gaga sa pijace', 'Tasa Mesar', 'Bata Ribar'], pay: 110 },
+        { key: 'betting', at: unitAt(['betting']), stars: 3, who: ['Šone', 'Mile Kombinator', 'Cane Tiket'], pay: 150 },
+        { key: 'fuel', at: unitAt(['fuel']), stars: 2, who: ['Žika', 'Gile', 'Raša'], pay: 95 },
+        { key: 'bar', at: unitAt(['cafe', 'bar', 'kafana']), stars: 2, who: ['Bane', 'Zoki', 'Dule'], pay: 120, night: true },
+        { key: 'shop', at: unitAt(['supermarket']), stars: 1, who: ['Joca', 'Mali Pera', 'Toza'], pay: 70 },
+      ];
+      const hide = homes.filter(h => h.d > 500 && h.d < 1500);
+      const taken = jobs.map(j => j.from);
+      for (const c of CH) {
+        const spots = c.at.slice(0, 3);
+        spots.forEach((b, k) => {
+          const rp = this.roadPoint(b.o[0], b.o[1], 60, null, true); if (!rp) return;
+          if (taken.some(o => Math.hypot(o.x - rp.x, o.z - rp.z) < 25)) return;
+          const node = this.nearestNode(rp.x, rp.z); if (!node) return;
+          const sign = b.sp?.units?.find(u => u.sign?.text)?.sign?.text || b.n || '';
+          const from = { x: rp.x, z: rp.z, bx: b.o[0], bz: b.o[1], node, addr: sign ? titleCase(sign.replace(/["„“”]/g, '')) : b.ad };
+          const far = hide.filter(h => Math.hypot(h.bx - from.x, h.bz - from.z) > 700);
+          const h = far[Math.floor(R() * far.length)]; if (!h) return;
+          const hn = this.roadPoint(h.bx, h.bz, 45); const hnode = hn && this.nearestNode(hn.x, hn.z); if (!hnode) return;
+          const L = this.route(node, hnode); if (L == null || L < 500) return;
+          taken.push(from);
+          jobs.push({ id: jobs.length, type: 'chase', chase: c.key, stars: c.stars, from, to: { cat: 'home', x: hn.x, z: hn.z, node: hnode, addr: h.ad, hideout: true },
+            dist: L, time: Math.round(35 + L / 9), reward: Math.round((c.pay + L * 0.03) / 5) * 5, kind: 'drunk', who: c.who[k % c.who.length], night: !!c.night, any: !c.night });
+        });
+      }
+    }
     // street race: up to three a day, stake 70 din, from one end of town to the other
     {
       const wide = this.nodes.filter(n => Math.max(...n.adj.values()) >= 8 && Math.hypot(n.x, n.z) < 1350);
@@ -310,6 +343,7 @@ export class Missions {
     if (j.type === 'race') return t('race.title', { who: j.rival });
     if (j.type === 'heist') return t(this.active === j ? 'heist.' + this.stage : 'heist.bank', { to: this.placeName(j.to) });
     if (j.type === 'steal') return t('job.steal', { car: this.carNames[j.car] || '', to: this.placeName(j.to) });
+    if (j.type === 'chase') return this.active === j ? t(this.stage === 'escape' ? 'chase.escape' : 'chase.hide', { who: j.who, to: j.to.addr }) : t('chase.title', { who: j.who, at: j.from.addr || '' });
     if (j.type === 'delivery') return t('job.delivery', { cargo: lang === 'sr' ? j.cargo.sr : j.cargo.en.toLowerCase(), to: this.placeName(j.to) });
     return t(j.to.cat === 'home' ? 'job.taxiHome' : 'job.taxi', { who: this.who(j), to: this.placeName(j.to) });
   }
@@ -340,7 +374,7 @@ export class Missions {
       return { g, ring, disc, label, job: null };
     };
     this.markers = []; for (let i = 0; i < 14; i++) this.markers.push(mk('#ffd23f'));
-    for (const m of this.markers) m.taxiCol = new THREE.Color('#ff5fa2'), m.delCol = new THREE.Color('#ffd23f'), m.stealCol = new THREE.Color('#ff3b30'), m.bigCol = new THREE.Color('#ff9500'), m.vampCol = new THREE.Color('#9b0d22');
+    for (const m of this.markers) m.taxiCol = new THREE.Color('#ff5fa2'), m.delCol = new THREE.Color('#ffd23f'), m.stealCol = new THREE.Color('#ff3b30'), m.bigCol = new THREE.Color('#ff9500'), m.vampCol = new THREE.Color('#9b0d22'), m.chaseCol = new THREE.Color('#2f8cff');
     this.dest = mk('#3ee06b');
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 120, 16, 1, true).translate(0, 60, 0), new THREE.MeshBasicMaterial({ color: '#3ee06b', transparent: true, opacity: 0.22, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
     this.beam.visible = false; this.scene.add(this.beam);
@@ -367,10 +401,10 @@ export class Missions {
     const y = this.H(x, z);
     m.g.position.set(x, y, z); m.g.visible = true; m.job = job;
     if (!isDest) {
-      const col = job.vampire ? m.vampCol : job.type === 'heist' || job.type === 'race' ? m.bigCol : job.type === 'steal' ? m.stealCol : job.type === 'taxi' ? m.taxiCol : m.delCol;
+      const col = job.vampire ? m.vampCol : job.type === 'chase' ? m.chaseCol : job.type === 'heist' || job.type === 'race' ? m.bigCol : job.type === 'steal' ? m.stealCol : job.type === 'taxi' ? m.taxiCol : m.delCol;
       m.ring.material.color.copy(col); m.disc.material.color.copy(col);
-      const sub = job.type === 'heist' ? '💰 ' + t('heist.short') : job.type === 'race' ? '🏁 ' + t('race.short', { n: job.stake }) : job.type === 'steal' ? '🚨 ' + t('job.stealShort') : job.type === 'taxi' ? (job.vampire ? '🦇 ' : job.kind === 'baba' || job.kind === 'deda' ? '🧓 ' : job.kind === 'girl' ? '💃 ' : '🍺 ') + t('job.ride') : '📦 ' + t('job.deliver');
-      const tex = this.labelTex(`${job.reward} din`, sub, job.vampire ? '#ff3b4e' : job.type === 'heist' || job.type === 'race' ? '#ffa53b' : job.type === 'steal' ? '#ff6b5b' : job.type === 'taxi' ? '#ff8fc0' : '#ffd23f');
+      const sub = job.type === 'chase' ? '🚔 ' + t('chase.short') : job.type === 'heist' ? '💰 ' + t('heist.short') : job.type === 'race' ? '🏁 ' + t('race.short', { n: job.stake }) : job.type === 'steal' ? '🚨 ' + t('job.stealShort') : job.type === 'taxi' ? (job.vampire ? '🦇 ' : job.kind === 'baba' || job.kind === 'deda' ? '🧓 ' : job.kind === 'girl' ? '💃 ' : '🍺 ') + t('job.ride') : '📦 ' + t('job.deliver');
+      const tex = this.labelTex(`${job.reward} din`, sub, job.type === 'chase' ? '#5fb4ff' : job.vampire ? '#ff3b4e' : job.type === 'heist' || job.type === 'race' ? '#ffa53b' : job.type === 'steal' ? '#ff6b5b' : job.type === 'taxi' ? '#ff8fc0' : '#ffd23f');
       if (m.label.material.map !== tex) { m.label.material.map = tex; m.label.material.needsUpdate = true; }
     }
   }
@@ -423,13 +457,18 @@ export class Missions {
     if (a) {
       if (isFinite(this.left)) this.left -= dt;
       const at = r => tg && inCar && Math.hypot(tg.x - px, tg.z - pz) < r;
-      const anyCar = a.type === 'heist' || a.type === 'race';
+      const anyCar = a.type === 'heist' || a.type === 'race' || a.type === 'chase';
       if (!anyCar && inCar && car !== this.activeCar) this.fail(a.type === 'taxi' ? 'other' : a.type === 'steal' ? 'abandon' : 'cargo', gh);
       else if (this.left <= 0) this.fail('time', gh);
       else if (a.type === 'heist') {
         if (this.stage === 'bank' && at(4) && Math.abs(speed) < 3) { this.stage = 'escape'; this.left = Infinity; this.emit('stage', a, 'escape'); }
         else if (this.stage === 'escape' && ctx.stars === 0) { this.stage = 'return'; this.emit('stage', a, 'return'); }
         else if (this.stage === 'return' && at(4) && Math.abs(speed) < 3) this.succeed(gh);
+      }
+      else if (a.type === 'chase') {
+        this.escT = (this.escT || 0) + dt;
+        if (this.stage === 'escape' && ctx.stars === 0 && this.escT > 3) { this.stage = 'hide'; this.left = a.time; this.emit('stage', a, 'hide'); }
+        else if (this.stage === 'hide' && at(4) && Math.abs(speed) < 3) this.succeed(gh);
       }
       else if (a.type === 'race') { if (at(10)) this.succeed(gh); }
       else if (at(4) && Math.abs(speed) < 3) this.succeed(gh);
@@ -439,13 +478,14 @@ export class Missions {
   target() {
     const a = this.active; if (!a) return null;
     if (a.type === 'heist') return this.stage === 'escape' ? null : this.stage === 'return' ? a.from : a.to;
+    if (a.type === 'chase') return this.stage === 'escape' ? null : a.to;
     return a.to;
   }
   offerJob(j) { this.offer = j; this.emit('offer', j); }
   accept(car, gh) { const j = this.offer; this.offer = null; if (j) this.start(j, car, gh); }
   decline() { this.declined = this.offer; this.offer = null; }
   start(j, car, gh) {
-    this.active = j; this.activeCar = car; this.left = j.time; this.stage = 'bank';
+    this.active = j; this.activeCar = car; this.left = j.type === 'chase' ? Infinity : j.time; this.stage = j.type === 'chase' ? 'escape' : 'bank'; this.escT = 0;
     this.emit('start', j);
   }
   succeed(gh) {
@@ -464,7 +504,7 @@ export class Missions {
     const out = [];
     if (this.active) { const tg = this.target(); if (tg) out.push({ x: tg.x, z: tg.z, col: '#3ee06b', r: 8, edge: true, ring: true }); return out; }
     const av = this.jobs.filter(j => this.available(j, gh)).map(j => [j, Math.hypot(j.from.x - px, j.from.z - pz)]).sort((a, b) => a[1] - b[1]);
-    av.forEach(([j], i) => out.push({ x: j.from.x, z: j.from.z, col: j.vampire ? '#9b0d22' : j.type === 'heist' || j.type === 'race' ? '#ff9500' : j.type === 'steal' ? '#ff3b30' : j.type === 'taxi' ? '#ff5fa2' : '#ffd23f', r: j.type === 'steal' || j.type === 'heist' || j.type === 'race' ? 7 : 5.5, edge: i < 6, pay: j.reward }));
+    av.forEach(([j], i) => out.push({ x: j.from.x, z: j.from.z, col: j.type === 'chase' ? '#2f8cff' : j.vampire ? '#9b0d22' : j.type === 'heist' || j.type === 'race' ? '#ff9500' : j.type === 'steal' ? '#ff3b30' : j.type === 'taxi' ? '#ff5fa2' : '#ffd23f', r: j.type === 'steal' || j.type === 'heist' || j.type === 'race' ? 7 : 5.5, edge: i < 6, pay: j.reward }));
     return out;
   }
   remaining(gh) { return this.jobs.filter(j => !this.done.has(j.id)).length; }

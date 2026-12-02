@@ -28,13 +28,13 @@
   "sign": {
    "text": "BENZINSKA PUMPA",
    "bg": "#f2f2ee",
-   "fg": "#222222"
+   "fg": "#0a4f9c"
   }
  },
  "office": {
-  "name": "Auto centar",
+  "name": "Kancelarija",
   "sign": {
-   "text": "AUTO CENTAR",
+   "text": "KANCELARIJA",
    "bg": "#f2f2ee",
    "fg": "#222222"
   }
@@ -43,14 +43,14 @@
   "name": "Auto servis",
   "sign": {
    "text": "AUTO SERVIS",
-   "bg": "#f2f2ee",
-   "fg": "#222222"
+   "bg": "#1f2a36",
+   "fg": "#ffd23f"
   }
  },
  "other": {
-  "name": "Električar",
+  "name": "Radnja",
   "sign": {
-   "text": "ELEKTRIČAR",
+   "text": "RADNJA",
    "bg": "#f2f2ee",
    "fg": "#222222"
   }
@@ -59,8 +59,8 @@
   "name": "Picerija",
   "sign": {
    "text": "PICERIJA",
-   "bg": "#f2f2ee",
-   "fg": "#222222"
+   "bg": "#1f7a34",
+   "fg": "#ffffff"
   }
  },
  "gym": {
@@ -147,14 +147,14 @@
   "name": "Supermarket",
   "sign": {
    "text": "SUPERMARKET",
-   "bg": "#f2f2ee",
-   "fg": "#222222"
+   "bg": "#e8f0f8",
+   "fg": "#0d3b7a"
   }
  },
  "market": {
-  "name": "Market",
+  "name": "Prodavnica",
   "sign": {
-   "text": "MARKET",
+   "text": "PRODAVNICA",
    "bg": "#c02020",
    "fg": "#ffffff"
   }
@@ -179,8 +179,8 @@
   "name": "Brza hrana",
   "sign": {
    "text": "BRZA HRANA",
-   "bg": "#f2f2ee",
-   "fg": "#222222"
+   "bg": "#d8281e",
+   "fg": "#ffffff"
   }
  },
  "furniture": {
@@ -211,16 +211,16 @@
   "name": "Restoran",
   "sign": {
    "text": "RESTORAN",
-   "bg": "#f2f2ee",
-   "fg": "#222222"
+   "bg": "#2f2a24",
+   "fg": "#f5d58a"
   }
  },
  "health": {
   "name": "Ordinacija",
   "sign": {
    "text": "ORDINACIJA",
-   "bg": "#f2f2ee",
-   "fg": "#222222"
+   "bg": "#ffffff",
+   "fg": "#0b74b8"
   }
  },
  "butcher": {
@@ -235,8 +235,8 @@
   "name": "Stomatolog",
   "sign": {
    "text": "STOMATOLOG",
-   "bg": "#f2f2ee",
-   "fg": "#222222"
+   "bg": "#ffffff",
+   "fg": "#0b74b8"
   }
  },
  "police": {
@@ -254,5 +254,21 @@
    "bg": "#3a2a20",
    "fg": "#ffffff"
   }
+ },
+ "school": {
+  "sign": {
+   "fg": "#20406a",
+   "text": "ŠKOLA",
+   "bg": "#f3efe3"
+  },
+  "name": "Škola"
+ },
+ "kiosk": {
+  "sign": {
+   "fg": "#222222",
+   "text": "KIOSK",
+   "bg": "#f2f2ee"
+  },
+  "name": "Kiosk"
  }
 }

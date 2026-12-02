@@ -149,12 +149,19 @@ for (const b of rawBuildings) {
   else if (['industrial', 'school', 'retail', 'church', 'train_station', 'grandstand', 'commercial', 'public'].includes(t.building) || t.amenity || b.a > 450) k = 'p';
   else if (['garage', 'garages', 'shed', 'roof', 'hut', 'kiosk'].includes(t.building) || (!hasAddr && b.a < 70)) k = 'o';
   else k = 'h';
+  // OSM height in metres (rare) beats the guess; roof:levels adds a lived-in attic floor
+  const hm = parseFloat(t.height); if (!(lv > 0) && hm > 0) lv = Math.max(1, Math.round(hm / 3));
   if (!(lv > 0)) {
-    if (k === 'o') lv = 1;
-    else if (k === 'h') { const r = rnd(); lv = r < 0.58 ? 1 : r < 0.95 ? 2 : 3; if (b.a < 75 && lv > 1 && rnd() < 0.6) lv = 1; }
-    else if (k === 'a') lv = 3 + Math.floor(rnd() * 2);
-    else lv = 1 + Math.floor(rnd() * 2);
+    // Durlan fork: estimated from the footprint, since OSM gives floors for only ~20 of 5,750 buildings.
+    // Durlan is mostly P+1 family houses (ground floor + one), bigger footprints go up to P+2/P+3,
+    // and the blocks along the boulevards are 4-8 storeys
+    const a = b.a, r = rnd();
+    if (k === 'o') lv = a > 60 && r < 0.2 ? 2 : 1;
+    else if (k === 'h') lv = a < 55 ? (r < 0.75 ? 1 : 2) : a < 100 ? (r < 0.3 ? 1 : r < 0.88 ? 2 : 3) : a < 170 ? (r < 0.12 ? 1 : r < 0.7 ? 2 : 3) : (r < 0.45 ? 2 : r < 0.85 ? 3 : 4);
+    else if (k === 'a') lv = a > 900 ? 6 + Math.floor(r * 3) : a > 500 ? 5 + Math.floor(r * 2) : a > 250 ? 4 + Math.floor(r * 2) : 3 + Math.floor(r * 2);
+    else lv = t.building === 'school' || t.amenity === 'school' ? 3 : a > 1500 ? 1 + Math.floor(r * 2) : 1 + Math.floor(r * 3);
   }
+  if (parseInt(t['roof:levels']) > 0 && lv < 12) lv += 1;
   // material: plastered facade, unfinished brick/block (very common), or grey render
   const brick = k === 'h' ? rnd() < 0.17 : k === 'o' ? rnd() < 0.45 : false;
   const ob = obb(b.ring);

@@ -20,7 +20,7 @@ canvas{display:block}
 #help .keys>span{padding-left:6px;opacity:.92}
 #help kbd{font:bold 11px/1 "Trebuchet MS",Arial,sans-serif;min-width:14px;text-align:center;padding:4px 5px;border-radius:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;color:#fff}
 #help kbd.w2{grid-column:span 2}
-#minimap{position:absolute;left:20px;bottom:20px;border-radius:50%;border:3px solid rgba(0,0,0,.7);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+#minimap{position:absolute;left:20px;bottom:20px;border-radius:50%;border:3px solid #0e1411;box-shadow:0 0 0 2px rgba(245,197,66,.75),0 6px 22px rgba(0,0,0,.55)}
 #credit{position:absolute;left:250px;bottom:8px;font-size:11px;opacity:.7;pointer-events:auto}
 #editor{position:absolute;top:90px;right:20px;width:430px;background:rgba(20,22,26,.88);padding:12px 14px;border-radius:8px;pointer-events:auto;font-size:13px;line-height:2}
 #editor .hdr{font-size:16px;font-weight:bold;color:#f5c542;margin-bottom:4px}#editor .hdr small{font-weight:normal;color:#aaa;font-size:11px;margin-left:6px}
@@ -265,3 +265,80 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}#hud,canvas{tou
 @keyframes bloodIn{0%{opacity:0}6%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @keyframes splat{to{transform:scale(1)}}
 @keyframes drip{to{transform:scale(1) translateY(60vh) scaleY(1.6)}}
+
+/* ---------- 3D map (src/map3d.js) ---------- */
+#map3dbtn{position:absolute;left:20px;bottom:252px;background:rgba(14,16,20,.78);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font:bold 13px "Trebuchet MS",Arial,sans-serif;cursor:pointer;letter-spacing:.5px}
+#map3dbtn:hover{border-color:#f5c542;color:#f5c542}
+body.mobile #map3dbtn{display:none}
+.overlay button.about.map3d{border-color:#f5c542;color:#f5c542;opacity:1;font-weight:bold;margin-top:16px}
+body.map3d-on #hud>*:not(#map3dbtn){visibility:hidden}
+body.map3d-on #map3dbtn{display:none}
+#map3d{position:fixed;inset:0;z-index:40;pointer-events:none;font-family:"Trebuchet MS",Arial,sans-serif;color:#fff}
+#map3d.hidden{display:none}
+#map3d>*:not(.m3labels){pointer-events:auto}
+#map3d button{font-family:inherit;cursor:pointer}
+.m3labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.m3l{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:auto;cursor:pointer;will-change:transform;user-select:none}
+.m3street{font:bold 12px/1 "Trebuchet MS",Arial,sans-serif;color:#1d1f24;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;letter-spacing:.3px}
+.m3street.r1,.m3street.r2{font-size:14px;color:#000;text-shadow:0 0 3px #ffe58a,0 0 4px #ffe58a,0 0 2px #ffe58a}
+.m3street.r4,.m3street.r5{font-size:10.5px;font-weight:normal;color:#333}
+.m3poi{display:flex;align-items:center;gap:4px;background:rgba(14,16,20,.82);border:1.5px solid var(--c,#fff);border-radius:999px;padding:2px 8px 2px 3px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.m3poi .ic{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--c,#fff);font-size:11px}
+.m3poi.dot{padding:2px}.m3poi.dot .tx{display:none}
+.m3poi:hover,.m3sel{z-index:2}
+.m3poi:hover .tx{display:inline}
+.m3sel{display:flex;align-items:center;gap:5px;background:#3ee06b;color:#05260f;font-weight:bold;border-radius:8px;padding:4px 10px;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.m3me{background:#f5c542;color:#000;font:900 12px/1 "Trebuchet MS",Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;box-shadow:0 0 0 2px #000,0 0 14px #f5c542}
+.m3area{font:900 26px/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:10px;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.8),0 0 2px #000;pointer-events:none}
+.m3water{font:italic bold 13px/1 Georgia,serif;color:#d0f0ff;text-shadow:0 0 4px #0b3b55,0 0 3px #0b3b55;letter-spacing:2px}
+.m3job{background:var(--c,#ffd23f);color:#000;font:bold 11px/1 "Trebuchet MS",Arial,sans-serif;padding:4px 7px;border-radius:6px;box-shadow:0 0 0 1.5px #000}
+.m3panel{position:absolute;top:12px;left:12px;width:min(360px,calc(100vw - 90px));background:rgba(14,16,20,.82);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.m3title{font:900 15px/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:3px;color:#f5c542}
+.m3stats{font-size:11.5px;opacity:.75;margin-top:5px}
+.m3search{position:relative;margin-top:10px}
+.m3search input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:9px 11px;font:14px "Trebuchet MS",Arial,sans-serif;outline:none}
+.m3search input:focus{border-color:#f5c542;background:rgba(255,255,255,.12)}
+.m3res{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#15181e;border:1px solid rgba(255,255,255,.15);border-radius:8px;overflow:hidden;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.m3res.hidden{display:none}
+.m3r{display:grid;grid-template-columns:24px 1fr;column-gap:6px;padding:7px 10px;cursor:pointer;font-size:13px}
+.m3r .ic{grid-row:span 2;align-self:center;font-size:16px}.m3r small{opacity:.65;font-size:11px}
+.m3r.on,.m3r:hover{background:rgba(245,197,66,.18)}.m3r.none{display:block;opacity:.6;cursor:default}
+.m3chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.m3chips button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:4px 9px;font-size:11.5px;opacity:.55;transition:opacity .15s,border-color .15s}
+.m3chips button.on{opacity:1;border-color:var(--c,#f5c542);background:rgba(255,255,255,.1)}
+.m3chips small{margin-left:4px;opacity:.6}
+.m3tools{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.m3tools button{min-width:40px;height:40px;background:rgba(14,16,20,.82);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-size:18px;padding:0 10px}
+.m3tools button:hover{border-color:#f5c542}
+.m3tools .m3me,.m3tools .m3all{font-size:13px;font-weight:bold}
+.m3tools .m3close{background:#f5c542;color:#000;border:0;font-weight:900}
+.m3tools .m3compass{width:52px;height:52px;padding:0;background:none;border:0}
+.m3compass svg{width:52px;height:52px;display:block}
+.m3scale{position:absolute;left:14px;bottom:14px;font-size:11px;font-weight:bold;text-shadow:0 1px 2px #000;pointer-events:none!important}
+.m3scale i{display:block;height:5px;border:2px solid #fff;border-top:0;margin-bottom:3px;box-shadow:0 1px 2px rgba(0,0,0,.6);transition:width .2s}
+.m3card{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(14,16,20,.9);border:1px solid rgba(62,224,107,.6);border-radius:14px;padding:10px 14px;min-width:260px;max-width:calc(100vw - 30px);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:m3up .25s ease-out}
+.m3card.hidden{display:none}
+@keyframes m3up{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.m3card .ci{font-size:28px}.m3card .cb{flex:1;min-width:0}.m3card b{display:block;font-size:16px}.m3card small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+.m3card .go{background:#3ee06b;color:#05260f;border:0;border-radius:8px;padding:9px 14px;font-weight:900;font-size:14px}
+.m3card .x{position:absolute;top:4px;right:6px;background:none;border:0;color:#fff;opacity:.6;font-size:13px}
+.m3hint{position:absolute;right:14px;bottom:14px;font-size:11px;opacity:.7;text-shadow:0 1px 2px #000;max-width:46vw;text-align:right}
+body.mobile .m3panel{width:calc(100vw - 80px);padding:8px 10px}
+body.mobile .m3chips{max-height:58px;overflow:auto}
+body.mobile .m3hint{display:none}
+
+/* ---------- pistol (src/gun.js) ---------- */
+#weapon{position:absolute;right:24px;bottom:96px;display:flex;align-items:center;gap:10px;background:rgba(10,12,16,.72);border:1px solid rgba(245,197,66,.5);border-radius:10px;padding:6px 14px;font-weight:900;text-shadow:2px 2px 0 #000}
+#weapon b{font-size:24px}#weapon span{font-size:26px;color:#fff}#weapon small{font-size:14px;color:#aaa;margin-left:2px}
+#weapon.hidden,#crosshair.hidden{display:none}
+#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair::before,#crosshair::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+#crosshair::before{left:10px;top:0;width:2px;height:22px}#crosshair::after{top:10px;left:0;height:2px;width:22px}
+body.mobile #weapon{bottom:auto;top:150px;right:12px;padding:4px 10px}body.mobile #weapon b{font-size:18px}body.mobile #weapon span{font-size:18px}
+
+/* ---------- loading and menu polish ---------- */
+#loading{background:radial-gradient(ellipse at 50% 40%,#232a26 0%,#0d100f 70%)}
+#loadbar{width:min(360px,70vw);height:6px;margin-top:22px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+#loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ffde7a);border-radius:99px;transition:width .4s ease}
+.overlay#menu{background:linear-gradient(180deg,rgba(8,10,12,.35) 0%,rgba(8,10,12,.15) 40%,rgba(8,10,12,.75) 100%)}
+.overlay#menu .mtitle{text-shadow:0 4px 24px rgba(0,0,0,.6),3px 3px 0 #000}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { buildWorld } from './world.js';
-import { loadTerrain, buildFarTerrain } from './terrain.js';
+import { loadTerrain, buildFarTerrain, MAP_STYLE } from './terrain.js';
 import { PlayerCar, dressModel } from './car.js';
 import { buildRoadGraph, Traffic } from './traffic.js';
 import { Minimap } from './minimap.js';
@@ -16,6 +16,10 @@ import { showInAppNotice } from './inapp.js';
 import { Police } from './police.js';
 import { CHARACTERS, charById, buildFigure, loadPeople } from './characters.js';
 import { Missions } from './missions.js';
+import { createMap3D } from './map3d.js';
+import { skyEnvironment, skyDome, contactShadows } from './look.js';
+import { createPoiMarkers } from './poimarkers.js';
+import { createGun } from './gun.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -24,8 +28,10 @@ import { CEMETERY } from './missions.js';
 import { GOAL, START_GH, END_GH, dayName, loadSave, writeSave, clearSave, showMenu, selectCharacter, showIntro, showEnding, toast, tickToast } from './story.js';
 
 const $ = id => document.getElementById(id);
-const loadmsg = m => { $('loadmsg').textContent = m; };
-let GAME; // internals for tests and debugging; exposed as window.__game only in dev or with ?debug
+let loadStep = 0;
+const loadmsg = m => { $('loadmsg').textContent = m; const b = document.querySelector('#loadbar i'); if (b) b.style.width = Math.min(100, ++loadStep / 8 * 100) + '%'; };
+let GUN = null;
+let GAME, GAME_MAP3D; // internals for tests and debugging; exposed as window.__game only in dev or with ?debug
 
 // swimmers in the pools and people sunbathing on the loungers
 function poolSpots(P) {
@@ -58,7 +64,7 @@ async function main() {
   const renderer = new THREE.WebGLRenderer({ antialias: !LOW });
   renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 2) * 0.5 : LOW ? 0.5 : Math.min(devicePixelRatio, 1));
   renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = !LOW; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.enabled = !LOW; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   document.body.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -90,7 +96,10 @@ async function main() {
   // lighting / sky
   const hemi = new THREE.HemisphereLight('#bcd8ff', '#5a6b3a', 0.6); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff2dc', 2.2); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 400 });
+  sun.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 1, far: 400 }); sun.shadow.radius = 3;
+  const ENV = skyEnvironment(renderer, scene), DOME = skyDome(FAR.scene);
+  { const cs = contactShadows(data, H, ([x, z]) => x >= W.bounds.minX && x <= W.bounds.maxX && z >= W.bounds.minZ && z <= W.bounds.maxZ); scene.add(cs); }
+  const POI = await createPoiMarkers({ scene, base: import.meta.env.BASE_URL, H: HR, data });
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
   scene.fog = new THREE.Fog('#a8c8e8', 150, 560);
@@ -124,6 +133,9 @@ async function main() {
   traffic.setParked(W.parked.items);
   // wanted level + police (police.js): knocking people over raises the stars
   const police = new Police({ RAPIER, world, scene, graph, H: HR, model: MODELS.z101 || MODELS[MKEYS[0]], camera, traffic, wantedEl: $('wanted'), bustedEl: $('busted') });
+  // the pistol you start with (gun.js): left click fires on foot, R reloads
+  GUN = createGun({ scene, camera, RAPIER, world, H: HR, people, police, traffic }); // attached to the figure in setCharacter
+  const drawGun = () => { const e = $('weapon'); e.classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); e.innerHTML = `<b>🔫</b><span>${GUN.reloading ? '…' : GUN.ammo}<small>/${GUN.MAG}</small></span>`; $('crosshair').classList.toggle('hidden', !playing || inCar || (GAME_MAP3D && GAME_MAP3D.active)); };
   people.onHit(() => police.addHit());
   // cars the player has left behind somewhere (still physical, still drivable)
   const spare = [];
@@ -145,6 +157,7 @@ async function main() {
     const vis = walker.mesh ? walker.mesh.visible : false;
     if (walker.mesh) scene.remove(walker.mesh);
     walker.fig = buildFigure(charById(id)); walker.mesh = walker.fig.mesh; walker.mesh.visible = vis; scene.add(walker.mesh);
+    if (typeof GUN !== 'undefined' && GUN) GUN.attach(walker.fig);
   };
   setCharacter('martin');
   const cc = world.createCharacterController(0.05);
@@ -166,7 +179,9 @@ async function main() {
     if (e.code === 'KeyP') goParty();
     if (e.code === 'KeyE' || e.code === 'KeyF') toggleCar();
     if (e.code === 'KeyR' && inCar) car.reset();
+    if (e.code === 'KeyR' && !inCar) GUN.reload();
     if (e.code === 'KeyM') cycleMap();
+    if (e.code === 'KeyB') openMap3D();
     if (e.code === 'KeyT') { timeScale = timeScale === 1 ? 20 : 1; }
     if (e.code === 'KeyL') nextLang();
     if (e.code === 'KeyH') { showHelp = !showHelp; $('help').style.display = showHelp ? '' : 'none'; }
@@ -175,7 +190,8 @@ async function main() {
   addEventListener('keyup', e => { keys[e.code] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   // Chrome returns a promise that rejects when the lock is refused (just left it, window not focused): not an error
-  renderer.domElement.addEventListener('click', () => { try { renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch {} });
+  renderer.domElement.addEventListener('mousedown', e => { if (e.button === 0 && playing && !inCar && !GAME_MAP3D?.active && document.pointerLockElement === renderer.domElement) GUN.fire({ walker }); });
+  renderer.domElement.addEventListener('click', () => { if (GAME_MAP3D?.active) return; try { renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch {} });
   addEventListener('mousemove', e => {
     if (document.pointerLockElement !== renderer.domElement) return;
     camYaw -= e.movementX * 0.003; camPitch = Math.max(-0.2, Math.min(1.2, camPitch + e.movementY * 0.003));
@@ -248,6 +264,8 @@ async function main() {
         else if (k === 'reset') { if (inCar) car.reset(); }
         else if (k === 'radio') radio.next();
         else if (k === 'map') cycleMap(true);
+        else if (k === 'map3d') openMap3D();
+        else if (k === 'fire') { if (!inCar) GUN.fire({ walker }); }
       };
       const off = e => { e.preventDefault(); b.classList.remove('on'); if (k in touch) touch[k] = false; };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
@@ -291,7 +309,7 @@ async function main() {
     sun.position.copy(playerPos).addScaledVector(lightDir, 300); sun.target.position.copy(playerPos);
     sun.intensity = elev > -0.05 ? 2.4 * day : 0.25;
     sun.color.set(elev > -0.05 ? '#fff2dc' : '#9fb4ff').lerp(new THREE.Color('#ff9a5a'), dusk * 0.6);
-    hemi.intensity = 0.12 + 0.55 * day;
+    hemi.intensity = 0.06 + 0.3 * day; // the sky environment (look.js) carries most of the fill light now
     hemi.color.set('#bcd8ff').lerp(new THREE.Color('#3a4a80'), 1 - day);
     sunDisc.position.copy(camera.position).addScaledVector(sunDir, 5000); sunDisc.visible = elev > -0.1;
     moonDisc.position.copy(camera.position).addScaledVector(sunDir, -5000); moonDisc.visible = elev < 0.1;
@@ -301,6 +319,7 @@ async function main() {
     for (const m of W.lampMats) m.emissiveIntensity = nightK * 4;
     if (W.lampPoolMat) W.lampPoolMat.opacity = nightK * 0.55;
     renderer.toneMappingExposure = 0.9 + 0.4 * nightK;
+    ENV.set(day); DOME.set(sky, sunDir, sun.color, day, camera.position);
     return nightK;
   }
 
@@ -368,7 +387,11 @@ async function main() {
     e.innerHTML = `<div class="jt">${missions.title(j)}</div><div class="jm">${timer}${dist}${rival}<span class="jpay">${j.reward} din</span></div>`;
   };
   onLangChange(() => { drawMoney(); drawJob(); });
-  missions.on('start', j => { toast(`<b>${missions.title(j)}</b><small>${j.type === 'delivery' ? t('job.from', { who: missions.who(j) }) + ' · ' : ''}⏱ ${fmtTime(j.time)}</small>`, 'job'); });
+  missions.on('start', j => { if (j.type === 'chase') return; toast(`<b>${missions.title(j)}</b><small>${j.type === 'delivery' ? t('job.from', { who: missions.who(j) }) + ' · ' : ''}⏱ ${fmtTime(j.time)}</small>`, 'job'); });
+  // getaway: the police are on you as soon as the passenger is in; lose them, then the hideout timer starts
+  missions.on('start', j => { if (j.type !== 'chase') return; police.setStars(j.stars); toast(`<b>🚔 ${t('chase.go.' + j.chase, { who: j.who })}</b><small>${t('chase.lose', { n: j.stars })}</small>`, 'bad', 4.5); });
+  missions.on('stage', (j, st) => { if (j.type === 'chase' && st === 'hide') toast(`<b>${t('chase.lost')}</b><small>⏱ ${fmtTime(j.time)} · ${j.to.addr}</small>`, 'ok', 4); });
+  missions.on('success', j => { if (j.type === 'chase') { police.clear(); setTimeout(() => toast(t('chase.done', { who: j.who }), 'info', 3), 2600); } });
   missions.on('start', j => { if (j.type === 'steal') police.setStars(3); if (j.type === 'steal') setTimeout(() => toast(`<b>🚨 ${t('job.stealGo')}</b>`, 'bad', 3.5), 2600); });
   missions.on('success', j => { if (j.type === 'steal') { police.clear(); ditchStolen(); setTimeout(() => toast(t('job.stealDone'), 'info', 3), 2600); } });
   // the stolen car stays in the garage: you get out on foot and have to find yourself another car
@@ -484,6 +507,7 @@ async function main() {
     if (j.vampire) return t('offer.vampire', { ...v, who: missions.who(j) });
     if (j.type === 'taxi') return t('offer.taxi', { ...v, who: missions.who(j) });
     if (j.type === 'steal') return t('offer.steal', { ...v, car: missions.carNames[j.car] || '' });
+    if (j.type === 'chase') return t('offer.chase.' + j.chase, { ...v, who: j.who, at: j.from.addr || '', n: j.stars, to: j.to.addr });
     if (j.type === 'heist') return t('offer.heist', { ...v, who: lang === 'sr' ? j.boss : j.boss.replace('Kum', 'Godfather').replace('Gazda', 'Boss').replace('Ujka', 'Uncle') });
     if (j.type === 'race') return t(missions.racesLeft(gh) <= 0 ? 'offer.raceDone' : money < j.stake ? 'offer.raceBroke' : 'offer.race', { ...v, who: j.rival, stake: j.stake, money, left: missions.racesLeft(gh) });
     return '';
@@ -533,7 +557,9 @@ async function main() {
   // menus → character → SMS → play
   async function flow() {
     const sv = loadSave();
+    if (!flow.mapShown && /[?&]map\b/.test(location.search)) { flow.mapShown = true; await map3d.open({ overview: true }); }
     const a = await showMenu(sv);
+    if (a === 'map') { await map3d.open({ overview: true }); return flow(); }
     if (a === 'about') { await showEnding({ about: true }); return flow(); }
     if (a === 'cont' && sv) { charId = sv.char; gh = Math.max(START_GH, sv.gh); money = sv.money || 0; for (const id of sv.done || []) missions.done.add(id); if (sv.races) missions.races = sv.races; }
     else { clearSave(); charId = await selectCharacter(); setFemale(charById(charId).f); gh = START_GH; money = 0; await showIntro(charId); }
@@ -542,6 +568,7 @@ async function main() {
     putOnFoot(START.x, START.z, yaw0);
     $('hud').classList.remove('hidden'); playing = true; setMode(); timer.update(); acc = 0;
     if (a !== 'cont') setTimeout(() => { if (playing) toast(t('hud.autosave'), 'info', 5); }, 4000); // people did not know they can come back
+    setTimeout(() => { if (playing) toast(`<b>🔫 ${t('gun.got')}</b><small>${t(MOBILE ? 'gun.how.m' : 'gun.how')}</small>`, 'job', 5); }, a !== 'cont' ? 10000 : 1500);
   }
 
   // shader warm-up: compile every car and character material now instead of when it first comes into view
@@ -559,6 +586,32 @@ async function main() {
     scene.remove(g);
   }
 
+  // 3D map (B / 🧭 / title menu / ?map): drone camera over the whole town, labels, search, teleport
+  let map3dSaved = null;
+  const map3d = createMap3D({
+    THREE, scene, camera, renderer, H: HR, base: import.meta.env.BASE_URL, mobile: MOBILE,
+    getPlayer: () => { if (!playing) return null; const p = inCar ? car.mesh.position : walker.mesh.position; return { x: p.x, z: p.z }; },
+    getJobs: () => { if (!playing) return []; const p = inCar ? car.mesh.position : walker.mesh.position; return missions.minimapDots(gh, p.x, p.z).slice(0, 25); },
+    teleport: (x, z) => { if (!playing) return; const sp = missions.sidewalkPoint(x, z) || { x, z }; putOnFoot(sp.x, sp.z, sp.yaw ?? walkYaw); },
+    onEnter: () => {
+      map3dSaved = { far: camera.far, near: camera.near, fogN: scene.fog.near, fogF: scene.fog.far, bigMap };
+      if (bigMap) cycleMap();
+      camera.far = 9000; camera.near = 1; camera.updateProjectionMatrix(); farCam.far = Math.max(farCam.far, 30000); farCam.updateProjectionMatrix();
+      scene.fog.near = 2500; scene.fog.far = 9000; for (const k in keys) keys[k] = false; for (const k in touch) touch[k] = false;
+      for (const m of W.chunkMeshes) m.visible = true; jobArrow.visible = false;
+      STREAM.update(0, 0, Infinity);
+    },
+    onExit: () => {
+      const s = map3dSaved; if (!s) return;
+      camera.far = s.far; camera.near = s.near; camera.updateProjectionMatrix();
+      scene.fog.near = s.fogN; scene.fog.far = s.fogF; first = true; timer.update(); acc = 0;
+      const p = inCar ? car.body.translation() : walker.body.translation(); STREAM.update(p.x, p.z, Infinity);
+    },
+  });
+  function openMap3D(o) { if (!map3d.active) map3d.open(o); }
+  GAME_MAP3D = map3d;
+  $('map3dbtn').addEventListener('click', () => openMap3D());
+
   // main loop
   const timer = new THREE.Timer(); const STEP = 1 / 60; let acc = 0;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -566,7 +619,7 @@ async function main() {
   const sfx = createSfx(); let sfxV = 0; const _fw = new THREE.Vector3();
   GAME = { STREAM, RAPIER, DECKS, H, HR, FAR, farCam, people, car, traffic, police, walker, get inCar() { return inCar; }, keys, setHour: h => { gh = Math.floor(gh / 24) * 24 + h; hour = h; }, setGH: v => { gh = v; hour = gh % 24; }, W, graph, world, renderer, scene, camera, missions };
   if (import.meta.env.DEV || /[?&]debug/.test(location.search)) window.__game = GAME; // console hooks for testing only
-  GAME.missions = missions; GAME.radio = radio;
+  GAME.missions = missions; GAME.radio = radio; GAME.map3d = map3d; GAME.poi = POI; GAME.gun = GUN;
   Object.defineProperty(GAME, 'money', { get: () => money, set: v => { money = v; drawMoney(); } });
   GAME.finish = finish; GAME.jobArrow = jobArrow; GAME.spare = spare; GAME.impacts = impacts; GAME.MODELS = MODELS; Object.defineProperty(GAME, 'racer', { get: () => racer });
 
@@ -631,11 +684,12 @@ async function main() {
     if (quality > 0 && frames > 60 && perfFrames < 180) { perfFrames++; perfTime += rawDt; if (perfFrames === 180 && perfTime / 180 > 1 / 40 && !navigator.webdriver) { setQuality(0); } }
     // daylight (6–22 h) runs slow, night fast: 1 game hour = 40 s by day, 10 s by night (~12 min per full day)
     const secPerHour = hour >= 6 && hour < 22 ? 40 : 10;
-    if (playing) { gh += dt * timeScale / secPerHour; hour = gh % 24; }
+    const live = playing && !map3d.active;
+    if (live) { gh += dt * timeScale / secPerHour; hour = gh % 24; }
     const prevNight = lastNightK;
     acc += dt; let n = 0;
-    if (playing) while (acc >= STEP && n++ < 5) { step(STEP, prevNight); acc -= STEP; }
-    if (n >= 5 || !playing) acc = 0;
+    if (live) while (acc >= STEP && n++ < 5) { step(STEP, prevNight); acc -= STEP; }
+    if (n >= 5 || !live) acc = 0;
     const alpha = acc / STEP;
     if (inCar) { car.takeHeadlight(); car.setFull(true); }
     for (const s of spare) if (s.full && s !== car) s.setFull(false);
@@ -653,6 +707,7 @@ async function main() {
       walker.mesh.position.set(walker.prev.x + (t.x - walker.prev.x) * alpha, walker.prev.y + (t.y - walker.prev.y) * alpha - 0.85, walker.prev.z + (t.z - walker.prev.z) * alpha);
       walker.mesh.rotation.y = walker.yaw;
       walker.fig.anim(dt, walker.moving || walker.swimming ? (input.run && !walker.swimming ? 'run' : 'walk') : 'idle', walker.swimming ? 0.6 : 1);
+      GUN.pose(dt, walker.yaw);
     }
     // everything visual below uses the interpolated poses
     const ct = car.mesh.position;
@@ -662,7 +717,7 @@ async function main() {
     // distance culling of town tiles (fog hides the cut); tile spheres are precomputed once
     if ((frames & 3) === 0) for (const m of W.chunkMeshes) {
       const bs = m.userData.bs || (m.userData.bs = (m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere));
-      m.visible = !bs || camera.position.distanceTo(bs.center) - bs.radius < (m.userData.terrain ? 2600 : VIEW_DIST);
+      m.visible = !bs || camera.position.distanceTo(bs.center) - bs.radius < (m.userData.terrain ? 2600 : map3d.active ? map3d.far : !playing ? 1500 : VIEW_DIST);
     }
     // camera
     let desired, look;
@@ -695,8 +750,18 @@ async function main() {
     camPos.y = Math.max(camPos.y, H(camPos.x, camPos.z) + 0.8);
     camera.position.copy(camPos); camera.lookAt(camLook);
     camera.updateMatrixWorld();
+    if (map3d.active) map3d.update(dt);
+    else if (!playing) { // title menu: a slow drone orbit over Durlan instead of a parked car
+      const tt = performance.now() / 1000 * 0.035, R = 560, cx = 40, cz = 20;
+      const px = cx + Math.cos(tt) * R, pz = cz + Math.sin(tt) * R * 0.7;
+      camera.position.set(px, H(px, pz) + 170, pz); camera.lookAt(cx + Math.cos(tt + 1.2) * 120, H(cx, cz) + 10, cz + Math.sin(tt + 1.2) * 90); camera.updateMatrixWorld();
+    }
+    { const want = map3d.active ? 1 : 0, k = MAP_STYLE.k.value; if (k !== want) MAP_STYLE.k.value = Math.abs(want - k) < 0.01 ? want : k + (want - k) * Math.min(1, dt * 3); }
+    if (map3d.active && map3d.box) { const b = map3d.box; MAP_STYLE.box.value.set(b[0] - 70, b[1] - 70, b[2] + 70, b[3] + 70); }
     // arrow pointing at the job's destination
-    const aj = playing && missions.target();
+    POI.update(camera, map3d.active);
+    GUN.update(dt, !inCar && !walker.swimming); drawGun();
+    const aj = playing && !map3d.active && missions.target();
     jobArrow.visible = !!aj;
     if (aj) {
       // pinned near the top of the screen: a fixed spot in front of the camera, above the centre of view

@@ -39,6 +39,7 @@ export function showMenu(save) {
         ${save ? `<div class="msaved">💾 ${t('menu.saved')}</div><button class="big cont" data-a="cont">▶ ${t('menu.continue')}<small>${esc(charById(save.char).name)} · ${dayName(save.gh)} ${String(Math.floor(save.gh % 24)).padStart(2, '0')}h · ${save.money} / ${GOAL} din</small><span class="mprog"><i style="width:${Math.min(100, Math.round(save.money / GOAL * 100))}%"></i></span></button>` : ''}
         <button class="big ${save ? 'sec small' : ''}" data-a="new">${t(sure ? 'menu.newSure' : 'menu.new')}</button>
       </div>
+      <button class="about map3d" data-a="map">${t('menu.map3d')}</button>
       <button class="about" data-a="about">${t('menu.about')}</button>
       <a class="powered" href="https://agentchatham.com" target="_blank" rel="noopener">${t('builtWith')}</a>
       <a class="powered sink" href="https://sink.fm" target="_blank" rel="noopener">${t('sink')}</a>

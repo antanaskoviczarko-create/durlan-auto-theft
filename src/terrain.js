@@ -27,6 +27,24 @@ export function terrainFog(sh, near = 150, far = 7000) { // aerial haze: 1 - e^(
     .replace('#include <fog_fragment>', '#ifdef USE_FOG\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, (1.0 - exp(-max(vFogDepth - tFogRange.x, 0.0) / tFogRange.y)) * 0.85);\n#endif');
 }
 
+// 3D map look (src/map3d.js): outside the baked 3D area the satellite photo fades to a muted backdrop, so the
+// flat photo roofs around Durlan don't compete with the 3D houses. k: 0 in game, 1 under the map; box: minX, minZ, maxX, maxZ
+export const MAP_STYLE = { k: { value: 0 }, box: { value: new THREE.Vector4(-1e9, -1e9, 1e9, 1e9) } };
+export function mapStyleShader(sh) {
+  sh.uniforms.msK = MAP_STYLE.k; sh.uniforms.msBox = MAP_STYLE.box;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMsXZ;')
+    .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMsXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float msK;\nuniform vec4 msBox;\nvarying vec2 vMsXZ;')
+    .replace('#include <fog_fragment>', `if (msK > 0.0) {
+  vec2 o = max(msBox.xy - vMsXZ, vMsXZ - msBox.zw); float d = max(max(o.x, o.y), 0.0);
+  float f = smoothstep(0.0, 220.0, d) * msK;
+  float l = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+  vec3 muted = mix(vec3(0.16, 0.20, 0.17), vec3(0.42, 0.48, 0.40), smoothstep(0.05, 0.6, l));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, muted, f * 0.88);
+}
+#include <fog_fragment>`);
+}
+
 // triangle-exact sampling, matching Rapier's heightfield split (diagonal from (c+1,r) to (c,r+1))
 function sampler(g) {
   const { x0, z0, step, nx, nz, H } = g;
@@ -65,7 +83,7 @@ export async function buildTownTerrain(T, scene, RAPIER, world, base, chunkMeshe
   })();
   const mat = new THREE.MeshStandardMaterial({ map: sat, roughness: 1 });
   mat.onBeforeCompile = sh => {
-    terrainFog(sh);
+    mapStyleShader(sh); terrainFog(sh);
     sh.uniforms.detailMap = { value: det };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWorldXZ;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
@@ -128,7 +146,7 @@ export async function buildFarTerrain(T, base) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   const mat = new THREE.MeshLambertMaterial({ map: tex });
-  mat.onBeforeCompile = sh => terrainFog(sh);
+  mat.onBeforeCompile = sh => { mapStyleShader(sh); terrainFog(sh); };
   const scene = new THREE.Scene();
   const mesh = new THREE.Mesh(g, mat); scene.add(mesh);
   const hemi = new THREE.HemisphereLight('#ffffff', '#555555', 1.0), sun = new THREE.DirectionalLight('#ffffff', 1.0);
