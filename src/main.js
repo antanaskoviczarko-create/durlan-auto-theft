@@ -23,6 +23,7 @@ import { createGun } from './gun.js';
 import { createDogs } from './dogs.js';
 import { createSafehouse } from './safehouse.js';
 import { addGraffiti } from './graffiti.js';
+import { addAds, adsNear } from './ads.js';
 import { Racer } from './race.js';
 import { Impacts } from './impacts.js';
 import { createRadio } from './radio.js';
@@ -104,6 +105,9 @@ async function main() {
   { const cs = contactShadows(data, H, ([x, z]) => x >= W.bounds.minX && x <= W.bounds.maxX && z >= W.bounds.minZ && z <= W.bounds.maxZ); scene.add(cs); }
   const POI = await createPoiMarkers({ scene, base: import.meta.env.BASE_URL, H: HR, data });
   GAME_GRAF = addGraffiti({ scene, data, H: HR }); // Knjaževačka (graffiti.js)
+  const GAME_ADS = await addAds({ scene, data, H: HR }); // brand murals near the start (ads.js)
+  if (/[?&]debug/.test(location.search)) window.__ads = GAME_ADS;
+  const ADS_SEEN = new Set();
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
   scene.fog = new THREE.Fog('#a8c8e8', 150, 560);
@@ -722,6 +726,7 @@ async function main() {
     // everything visual below uses the interpolated poses
     const ct = car.mesh.position;
     const focus = inCar ? ct.clone() : walker.mesh.position.clone().setY(walker.mesh.position.y + 0.85);
+    adsNear(GAME_ADS, focus, ADS_SEEN, m => toast(`<b>${m}</b>`, 'info', 3.5), lang);
     const nightK = lastNightK = updateSky(focus);
     if ((frames & 7) === 0) updateLampLights(focus, nightK);
     // distance culling of town tiles (fog hides the cut); tile spheres are precomputed once
